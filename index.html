@@ -126,7 +126,7 @@
     }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: #fff;
       border-radius: 16px;
       padding: 18px;
@@ -316,8 +316,18 @@
             <div><label>Owner Name<input id="app-owner" required placeholder="e.g., Karthik" /></label></div>
             <div><label>Phone<input id="app-phone" required placeholder="9876543210" /></label></div>
             <div><label>Set Shop Password<input id="app-pass" type="password" minlength="4" required placeholder="Min 4 characters" /></label></div>
+            <div style="grid-column: 1 / -1;">
+              <label>Full Shop Address (Coimbatore)
+                <input id="app-address" required placeholder="e.g., 12, DB Road, RS Puram, Coimbatore" />
+              </label>
+              <div class="row" style="margin-top:6px;">
+                <button type="button" class="btn secondary" id="btn-detect-addr">Detect Location from Address</button>
+                <button type="button" class="btn secondary" id="btn-shop-gps">Use Current GPS</button>
+                <small id="shop-loc-status" style="color:var(--muted);">Not detected yet</small>
+              </div>
+            </div>
             <div>
-              <label>Area Preset
+              <label>Fallback Area Preset
                 <select id="app-area">
                   <option value="rs_puram">RS Puram</option>
                   <option value="gandhipuram">Gandhipuram</option>
@@ -328,8 +338,8 @@
               </label>
             </div>
             <div><label>FSSAI Number (Optional)<input id="app-fssai" placeholder="14-digit FSSAI" /></label></div>
-            <div><label>Latitude (Optional)<input id="app-lat" type="number" step="any" placeholder="11.0086" /></label></div>
-            <div><label>Longitude (Optional)<input id="app-lng" type="number" step="any" placeholder="76.9535" /></label></div>
+            <div><label>Latitude (Auto/Optional)<input id="app-lat" type="number" step="any" placeholder="11.0086" /></label></div>
+            <div><label>Longitude (Auto/Optional)<input id="app-lng" type="number" step="any" placeholder="76.9535" /></label></div>
           </div>
           <label class="check"><input type="checkbox" id="app-comm" required /> I accept the 10% platform commission terms.</label>
           <label class="check"><input type="checkbox" id="app-insp" required /> I agree to scheduled kitchen hygiene checks.</label>
@@ -357,7 +367,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'og_unavu_v5';
+    const STORAGE_KEY = 'og_unavu_v6';
     const ADMIN_PIN = '1234';
     const DAY_MS = 86400000;
 
@@ -455,6 +465,12 @@
       return shop.status === 'APPROVED' && shop.isOpen && !shop.isHold;
     }
 
+    function getShopDistanceKm(shop) {
+      const sLat = typeof shop.lat === 'number' ? shop.lat : AREAS[shop.area || 'rs_puram'].lat;
+      const sLng = typeof shop.lng === 'number' ? shop.lng : AREAS[shop.area || 'rs_puram'].lng;
+      return distanceKm(userLoc.lat, userLoc.lng, sLat, sLng);
+    }
+
     function switchTab(tab) {
       if (tab === 'shop' && !canAccessShopPortal()) return;
       if (tab === 'admin' && !adminUnlocked) return;
@@ -471,6 +487,59 @@
       modal.classList.remove('hidden');
     });
     document.getElementById('btn-close-settings').addEventListener('click', () => modal.classList.add('hidden'));
+
+    // Detect Lat/Lng from address (OpenStreetMap Nominatim)
+    document.getElementById('btn-detect-addr').addEventListener('click', async () => {
+      const addr = document.getElementById('app-address').value.trim();
+      const statusEl = document.getElementById('shop-loc-status');
+      if (!addr) {
+        alert('Please enter the shop address first.');
+        return;
+      }
+      statusEl.textContent = 'Detecting location...';
+      statusEl.style.color = 'var(--muted)';
+      try {
+        const query = encodeURIComponent(addr.toLowerCase().includes('coimbatore') ? addr : addr + ', Coimbatore, Tamil Nadu');
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
+        const data = await res.json();
+        if (data && data.length > 0) {
+          document.getElementById('app-lat').value = parseFloat(data[0].lat).toFixed(6);
+          document.getElementById('app-lng').value = parseFloat(data[0].lon).toFixed(6);
+          statusEl.textContent = `Detected: ${Number(data[0].lat).toFixed(4)}, ${Number(data[0].lon).toFixed(4)}`;
+          statusEl.style.color = 'var(--ok)';
+        } else {
+          statusEl.textContent = 'Address not found. Try area/road or Use Current GPS.';
+          statusEl.style.color = 'var(--bad)';
+        }
+      } catch {
+        statusEl.textContent = 'Could not detect address. Use Current GPS.';
+        statusEl.style.color = 'var(--bad)';
+      }
+    });
+
+    // Detect shop current GPS
+    document.getElementById('btn-shop-gps').addEventListener('click', () => {
+      const statusEl = document.getElementById('shop-loc-status');
+      if (!navigator.geolocation) {
+        alert('GPS is not supported on this device.');
+        return;
+      }
+      statusEl.textContent = 'Fetching GPS...';
+      statusEl.style.color = 'var(--muted)';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('app-lat').value = pos.coords.latitude.toFixed(6);
+          document.getElementById('app-lng').value = pos.coords.longitude.toFixed(6);
+          statusEl.textContent = `GPS Saved: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+          statusEl.style.color = 'var(--ok)';
+        },
+        () => {
+          statusEl.textContent = 'GPS permission denied.';
+          statusEl.style.color = 'var(--bad)';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
 
     document.getElementById('btn-shop-login').addEventListener('click', async () => {
       const idInput = document.getElementById('shop-login-id').value.trim().toLowerCase();
@@ -503,20 +572,39 @@
         alert('Password must be at least 4 characters.');
         return;
       }
+      const address = document.getElementById('app-address').value.trim();
       const area = document.getElementById('app-area').value;
-      const latRaw = parseFloat(document.getElementById('app-lat').value);
-      const lngRaw = parseFloat(document.getElementById('app-lng').value);
-      const passwordHash = await hashPassword(pass);
+      let lat = parseFloat(document.getElementById('app-lat').value);
+      let lng = parseFloat(document.getElementById('app-lng').value);
 
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        try {
+          const query = encodeURIComponent(address.toLowerCase().includes('coimbatore') ? address : address + ', Coimbatore, Tamil Nadu');
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
+          const data = await res.json();
+          if (data && data.length > 0) {
+            lat = parseFloat(data[0].lat);
+            lng = parseFloat(data[0].lon);
+          }
+        } catch {}
+      }
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        lat = AREAS[area].lat;
+        lng = AREAS[area].lng;
+      }
+
+      const passwordHash = await hashPassword(pass);
       const newShop = {
         id: 's_' + Date.now(),
         name: document.getElementById('app-name').value.trim(),
         owner: document.getElementById('app-owner').value.trim(),
         phone: document.getElementById('app-phone').value.trim(),
+        address,
         passwordHash,
         area,
-        lat: Number.isFinite(latRaw) ? latRaw : AREAS[area].lat,
-        lng: Number.isFinite(lngRaw) ? lngRaw : AREAS[area].lng,
+        lat,
+        lng,
         fssai: document.getElementById('app-fssai').value.trim(),
         status: 'PENDING',
         isOpen: false,
@@ -529,12 +617,14 @@
       state.shops.push(newShop);
       loggedInShopIds = [newShop.id];
       activeShopId = newShop.id;
+      document.getElementById('shop-loc-status').textContent = 'Not detected yet';
+      document.getElementById('shop-loc-status').style.color = 'var(--muted)';
       e.target.reset();
       save();
       modal.classList.add('hidden');
       renderPortalVisibility();
       switchTab('shop');
-      alert('Registered! Your shop password is saved and pending admin approval.');
+      alert('Registered! Location saved and pending admin approval.');
     });
 
     document.getElementById('btn-update-shop-pass').addEventListener('click', async () => {
@@ -669,6 +759,7 @@
         name: 'Sample Kitchen',
         owner: 'Demo Owner',
         phone: '9000000000',
+        address: 'DB Road, RS Puram, Coimbatore',
         passwordHash: await hashPassword('sample123'),
         area: 'rs_puram',
         lat: AREAS.rs_puram.lat,
@@ -697,12 +788,7 @@
 
       const nearbyShops = state.shops
         .filter(isVisibleToCustomer)
-        .map(s => {
-          const sLat = typeof s.lat === 'number' ? s.lat : AREAS[s.area || 'rs_puram'].lat;
-          const sLng = typeof s.lng === 'number' ? s.lng : AREAS[s.area || 'rs_puram'].lng;
-          const km = distanceKm(userLoc.lat, userLoc.lng, sLat, sLng);
-          return { ...s, km };
-        })
+        .map(s => ({ ...s, km: getShopDistanceKm(s) }))
         .filter(s => s.km <= maxKm)
         .filter(s => {
           if (!q) return true;
@@ -718,7 +804,10 @@
         return `
           <div class="card">
             <div class="row">
-              <h3 style="margin:0;">${escapeHtml(shop.name)}</h3>
+              <div>
+                <h3 style="margin:0;">${escapeHtml(shop.name)}</h3>
+                ${shop.address ? `<small style="color:var(--muted);">${escapeHtml(shop.address)}</small>` : ''}
+              </div>
               <div>
                 <span class="badge">${shop.km.toFixed(1)} km</span>
                 <span class="badge ok">Open</span>
@@ -787,6 +876,11 @@
         alert('This kitchen is currently closed.');
         return;
       }
+      const km = getShopDistanceKm(shop);
+      if (km > 5) {
+        alert(`Orders are only allowed within 5 km. This kitchen is ${km.toFixed(1)} km away.`);
+        return;
+      }
       const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
       const commission = Math.round(total * 0.1);
       const id = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
@@ -794,6 +888,7 @@
         id,
         shopId,
         shopName: shop.name,
+        distanceKm: Number(km.toFixed(1)),
         items: [...state.cart],
         total,
         commission,
@@ -852,11 +947,11 @@
             <span class="badge ${shop.status === 'APPROVED' ? 'ok' : shop.status === 'TERMINATED' ? 'bad' : 'warn'}">${shop.status}</span>
             <span class="badge ${fMeta.cls}">${fMeta.label}</span>
             <span class="badge ${shop.warnings >= 2 ? 'bad' : 'warn'}">Warnings: ${shop.warnings}/3</span>
-            <span class="badge">${AREAS[shop.area || 'rs_puram'].label}</span>
             ${shop.isHold ? '<span class="badge bad">ON HOLD</span>' : ''}
           </div>
           <button class="btn secondary" onclick="toggleOpen('${shop.id}')">${shop.isOpen ? 'Close Kitchen' : 'Open Kitchen'}</button>
         </div>
+        ${shop.address ? `<div style="margin-top:8px;"><small style="color:var(--muted);">Address: ${escapeHtml(shop.address)}</small></div>` : ''}
         <div class="grid2" style="margin-top:10px;">
           <div><label>FSSAI Number<input id="owner-fssai-input" value="${escapeHtml(shop.fssai || '')}" placeholder="14-digit FSSAI" /></label></div>
           <div style="align-self:end;"><button class="btn" onclick="saveOwnerFssai('${shop.id}')">Save FSSAI</button></div>
@@ -938,6 +1033,7 @@
             <div class="row">
               <div>
                 <strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.owner)} • ${escapeHtml(s.phone)})<br/>
+                ${s.address ? `<small style="color:var(--muted);">${escapeHtml(s.address)}</small><br/>` : ''}
                 <span class="badge">${s.status}</span>
                 <span class="badge ${fMeta.cls}">${fMeta.label}</span>
                 <span class="badge ${s.warnings >= 2 ? 'bad' : 'warn'}">Warnings: ${s.warnings}/3</span>
