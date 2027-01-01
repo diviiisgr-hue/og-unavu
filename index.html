@@ -3,173 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OG Unavu — Coimbatore Food Delivery</title>
+  <title>OG Unavu — Coimbatore</title>
   <style>
     :root {
-      --primary: #f97316;
-      --primary-dark: #ea580c;
-      --dark: #18181b;
-      --bg: #f4f4f5;
+      --primary: #ea580c;
+      --primary-soft: #fff7ed;
+      --ink: #111827;
+      --muted: #6b7280;
+      --bg: #f8fafc;
       --card: #ffffff;
-      --border: #e4e4e7;
-      --muted: #71717a;
-      --ok: #16a34a;
-      --warn: #d97706;
-      --bad: #dc2626;
+      --line: #e5e7eb;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
-      color: var(--dark);
+      color: var(--ink);
     }
-    header {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--dark);
+      z-index: 30;
+      background: #0f172a;
       color: #fff;
       padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img, .brand .logo-fallback {
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      object-fit: cover;
       background: var(--primary);
       display: grid;
       place-items: center;
+      overflow: hidden;
       flex-shrink: 0;
     }
-    header h1 { margin: 0; font-size: 18px; }
-    header small { color: #d4d4d8; display: block; }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tabs button {
-      border: 1px solid var(--border);
-      background: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .brand small { color: #cbd5e1; font-size: 12px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .role-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .tabs button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .segmented button.active { background: var(--primary); color: #fff; }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2, .card h3, .card h4 { margin: 0 0 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
       padding: 14px;
-      margin-bottom: 12px;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-    input, select, button { font-family: inherit; font-size: 14px; }
-    input, select {
+    .kpi span { color: var(--muted); font-size: 12px; display: block; }
+    .kpi strong { font-size: 22px; margin-top: 4px; display: block; font-variant-numeric: tabular-nums; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #374151; }
+    input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
       margin-top: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
       background: #fff;
+      color: var(--ink);
     }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    button { font-family: inherit; font-size: 14px; }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 12px;
-      font-weight: 700;
+      padding: 9px 14px;
+      font-weight: 600;
       cursor: pointer;
       background: var(--primary);
       color: #fff;
     }
-    .btn.secondary { background: #e4e4e7; color: var(--dark); }
-    .btn.ok { background: var(--ok); }
-    .btn.warn { background: var(--warn); }
-    .btn.bad { background: var(--bad); }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
+    .btn.ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn.secondary { background: #f3f4f6; color: var(--ink); border: 1px solid var(--line); }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.warn { background: var(--warn); color: #fff; }
+    .btn.bad { background: var(--bad); color: #fff; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      background: #f4f4f5;
+      background: #f3f4f6;
+      color: #374151;
     }
-    .badge.ok { background: #dcfce7; color: #166534; }
-    .badge.warn { background: #fef3c7; color: #92400e; }
-    .badge.bad { background: #fee2e2; color: #991b1b; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .line:last-child { border-bottom: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 700; }
+    .check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: 13px; font-weight: 500; }
+    .check input { width: auto; margin-top: 2px; }
     .hidden { display: none !important; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .kpi b { font-size: 20px; display: block; margin-top: 4px; }
-    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); gap: 8px; flex-wrap: wrap; }
-    label.check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: 13px; }
-    label.check input { width: auto; margin-top: 2px; }
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 50;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 60;
       display: grid;
       place-items: center;
       padding: 16px;
     }
     .modal {
       width: 100%;
-      max-width: 460px;
+      max-width: 540px;
       background: #fff;
       border-radius: 16px;
-      padding: 18px;
-      border: 1px solid var(--border);
+      padding: 20px;
       max-height: 90vh;
       overflow-y: auto;
+      border: 1px solid var(--line);
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div id="brand-logo"></div>
-      <div>
-        <h1>OG Unavu</h1>
-        <small>Fresh Kitchens • Coimbatore</small>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" id="brand-logo"></div>
+        <div>
+          <h1>OG Unavu</h1>
+          <small>Coimbatore • 5 km Fresh Kitchen Network</small>
+        </div>
       </div>
-    </div>
-    <div class="row">
-      <button class="btn secondary" id="btn-open-settings">Settings</button>
+      <div class="nav-actions">
+        <span class="pill" id="session-pill">Customer Mode</span>
+        <button class="btn ghost" id="btn-open-access">Access & Settings</button>
+      </div>
     </div>
   </header>
 
-  <div class="wrap">
-    <div class="tabs">
-      <button class="active" data-tab="customer">Order Food</button>
-      <button class="hidden" data-tab="shop" id="tab-shop">Partner Portal</button>
-      <button class="hidden" data-tab="admin" id="tab-admin">Admin Console</button>
+  <main class="container">
+    <div class="role-bar">
+      <div class="segmented" role="tablist">
+        <button class="active" data-role="customer">Customer</button>
+        <button class="hidden" data-role="shop" id="role-shop">Shop Owner</button>
+        <button class="hidden" data-role="admin" id="role-admin">Admin & EOD</button>
+      </div>
+      <div class="row" id="role-quick-actions"></div>
     </div>
 
-    <!-- CUSTOMER VIEW -->
+    <!-- 1. CUSTOMER VIEW -->
     <section id="view-customer">
       <div class="card">
-        <div class="grid3">
+        <div class="grid-3">
           <div>
             <label>Search Kitchens or Dishes
-              <input id="search-input" placeholder="e.g., Dosa, Meals" />
+              <input id="cust-search" placeholder="Meals, Dosa, Biryani..." />
             </label>
           </div>
           <div>
-            <label>Delivery Area (Coimbatore)
-              <select id="cust-area">
-                <option value="gps">Current GPS Location</option>
+            <label>Delivery Zone
+              <select id="cust-zone">
+                <option value="gps">Current GPS</option>
                 <option value="rs_puram">RS Puram</option>
                 <option value="gandhipuram">Gandhipuram</option>
                 <option value="peelamedu">Peelamedu</option>
@@ -179,7 +246,7 @@
             </label>
           </div>
           <div>
-            <label>Max Distance
+            <label>Radius Limit
               <select id="cust-radius">
                 <option value="4">Within 4 km</option>
                 <option value="5" selected>Within 5 km</option>
@@ -188,147 +255,183 @@
           </div>
         </div>
         <div class="row" style="margin-top:10px;">
-          <button class="btn secondary" id="btn-gps">Use My GPS</button>
-          <small id="loc-status" style="color:var(--muted);">Location: RS Puram</small>
-          <span class="badge" id="open-shop-count">0 Kitchens (≤5 km)</span>
+          <div class="row">
+            <button class="btn secondary" id="btn-cust-gps">Use GPS</button>
+            <small id="cust-loc-text" style="color:var(--muted);">Zone: RS Puram</small>
+          </div>
+          <span class="pill ok" id="cust-shop-count">0 Kitchens</span>
         </div>
       </div>
 
-      <div id="customer-shops"></div>
-
-      <div class="card">
-        <h3>Your Cart</h3>
-        <div id="cart-items">Your cart is empty.</div>
-        <div class="row" style="margin-top:10px;">
-          <strong id="cart-total">Total: ₹0</strong>
-          <button class="btn ok" id="btn-checkout">Place Order</button>
+      <div class="grid-2" style="grid-template-columns: 2fr 1fr; align-items:start;">
+        <div>
+          <div id="cust-kitchens"></div>
+          <div class="card">
+            <h3>My Orders</h3>
+            <div id="cust-orders">No orders placed yet.</div>
+          </div>
         </div>
-      </div>
 
-      <div class="card">
-        <h3>Recent Orders</h3>
-        <div id="customer-orders">No orders yet.</div>
+        <aside class="card" style="position:sticky; top:76px;">
+          <h3>Cart</h3>
+          <div id="cart-list" style="color:var(--muted);">Cart is empty.</div>
+          <div style="margin-top:10px;">
+            <label>Delivery Address / Landmark
+              <input id="cust-address" placeholder="Door no, street, Coimbatore" />
+            </label>
+          </div>
+          <div class="line" style="margin-top:8px;">
+            <strong>Total</strong>
+            <strong id="cart-total">₹0</strong>
+          </div>
+          <button class="btn ok" style="width:100%; margin-top:8px;" id="btn-place-order">Place Order</button>
+        </aside>
       </div>
     </section>
 
-    <!-- SHOP OWNER VIEW -->
+    <!-- 2. SHOP OWNER VIEW -->
     <section id="view-shop" class="hidden">
       <div class="card">
         <div class="row">
-          <h3 style="margin:0;">Manage Kitchen</h3>
-          <select id="owner-shop-select" style="max-width:280px; margin:0;"></select>
-        </div>
-        <div id="owner-shop-status" style="margin-top:10px;"></div>
-        <div class="grid2" style="margin-top:12px;">
           <div>
-            <label>Change Shop Password
-              <input id="owner-new-pass" type="password" minlength="4" placeholder="New password (min 4 chars)" />
-            </label>
+            <h2 style="margin:0;">Kitchen Operations</h2>
+            <small style="color:var(--muted);" id="shop-meta"></small>
           </div>
-          <div style="align-self:end;">
-            <button class="btn secondary" id="btn-update-shop-pass">Update Password</button>
+          <div class="row">
+            <select id="shop-switcher" style="width:240px; margin:0;"></select>
+            <button class="btn secondary" id="btn-toggle-open">Toggle Open</button>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <h3>Menu Items</h3>
-        <form id="form-dish" class="grid2">
-          <div><label>Dish Name<input id="dish-name" required placeholder="e.g., Kari Dosa" /></label></div>
-          <div><label>Price (₹)<input id="dish-price" type="number" min="1" required placeholder="180" /></label></div>
-          <div style="align-self:end;"><button class="btn" type="submit">+ Add Dish</button></div>
-        </form>
-        <div id="owner-dishes" style="margin-top:10px;"></div>
+      <div class="kpis" id="shop-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Live Order Queue</h3>
+          <div id="shop-orders">No orders yet.</div>
+        </div>
+
+        <div class="card">
+          <h3>Menu Manager</h3>
+          <form id="form-menu" class="grid-2" style="margin-bottom:10px;">
+            <div><label>Dish<input id="menu-name" required placeholder="Kari Dosa" /></label></div>
+            <div><label>Price (₹)<input id="menu-price" type="number" min="1" required placeholder="180" /></label></div>
+            <div style="grid-column:1/-1;"><button class="btn" type="submit">Add Dish</button></div>
+          </form>
+          <div id="shop-menu"></div>
+        </div>
       </div>
 
       <div class="card">
-        <h3>Kitchen Orders & Payouts</h3>
-        <div id="owner-orders"></div>
+        <h3>Security</h3>
+        <div class="grid-2">
+          <div><label>New Shop Password<input id="shop-new-pass" type="password" minlength="4" placeholder="Min 4 characters" /></label></div>
+          <div style="align-self:end;"><button class="btn secondary" id="btn-save-shop-pass">Update Password</button></div>
+        </div>
       </div>
     </section>
 
-    <!-- ADMIN VIEW -->
+    <!-- 3. ADMIN & EOD VIEW -->
     <section id="view-admin" class="hidden">
-      <div class="card">
-        <h3>Brand Logo Settings</h3>
-        <div class="grid2">
-          <div>
-            <label>Upload Logo Image
-              <input id="logo-file" type="file" accept="image/*" />
-            </label>
-          </div>
-          <div>
-            <label>Or Paste Logo URL
-              <input id="logo-url" placeholder="https://example.com/logo.png" />
-            </label>
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px;">
-          <button class="btn" id="btn-save-logo-url">Apply Logo URL</button>
-          <button class="btn secondary" id="btn-clear-logo">Reset to Heart Emblem</button>
-        </div>
-      </div>
-
       <div class="kpis" id="admin-kpis"></div>
 
       <div class="card">
         <div class="row">
+          <h3 style="margin:0;">End-of-Day (EOD) Settlement & Reconciliation</h3>
+          <div class="row">
+            <button class="btn secondary" id="btn-export-eod">Export EOD CSV</button>
+            <button class="btn ok" id="btn-close-eod">Close EOD Batch</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto; margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Kitchen</th>
+                <th>Delivered Orders</th>
+                <th>Cancelled</th>
+                <th>Gross (₹)</th>
+                <th>10% Fee (₹)</th>
+                <th>Net Payout (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="eod-tbody"></tbody>
+          </table>
+        </div>
+        <div id="eod-history" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
           <h3 style="margin:0;">Kitchen Governance</h3>
-          <button class="btn secondary" id="btn-load-sample">Load 1 Sample Kitchen</button>
+          <button class="btn secondary" id="btn-add-sample">Load 1 Sample Kitchen</button>
         </div>
         <div id="admin-shops" style="margin-top:10px;"></div>
       </div>
 
       <div class="card">
-        <h3>All Orders</h3>
-        <div id="admin-orders"></div>
+        <h3>Brand Logo Settings</h3>
+        <div class="grid-2">
+          <div><label>Upload Logo<input id="logo-file" type="file" accept="image/*" /></label></div>
+          <div><label>Logo URL<input id="logo-url" placeholder="https://..." /></label></div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="btn-apply-logo">Apply URL</button>
+          <button class="btn secondary" id="btn-reset-logo">Heart Emblem Default</button>
+        </div>
       </div>
     </section>
-  </div>
+  </main>
 
-  <!-- SETTINGS MODAL -->
-  <div class="modal-backdrop hidden" id="settings-modal">
+  <!-- ACCESS & REGISTRATION MODAL -->
+  <div class="modal-bg hidden" id="access-modal">
     <div class="modal">
-      <div class="row" style="margin-bottom:10px;">
-        <h3 style="margin:0;">Settings</h3>
-        <button class="btn secondary" id="btn-close-settings">Close</button>
+      <div class="row" style="margin-bottom:12px;">
+        <h3 style="margin:0;">Access & Partner Onboarding</h3>
+        <button class="btn secondary" id="btn-close-access">Close</button>
       </div>
 
-      <div class="card" style="margin-bottom:10px;">
-        <h4 style="margin:0 0 8px;">Shop Login</h4>
-        <label>Phone or Kitchen Name
-          <input id="shop-login-id" placeholder="e.g., 9876543210 or Kovai Kitchen" />
-        </label>
-        <label>Shop Password
-          <input id="shop-login-pass" type="password" placeholder="Enter your shop password" />
-        </label>
+      <div class="card" style="margin-bottom:12px;">
+        <h4>Shop Owner Login</h4>
+        <div class="grid-2">
+          <div><label>Phone or Kitchen<input id="login-shop-id" placeholder="9876543210" /></label></div>
+          <div><label>Password<input id="login-shop-pass" type="password" placeholder="••••" /></label></div>
+        </div>
         <div class="row" style="margin-top:10px;">
-          <button class="btn" id="btn-shop-login">Login as Shop</button>
-          <span class="badge" id="shop-auth-badge">Locked</span>
+          <button class="btn" id="btn-login-shop">Sign In to Shop</button>
+          <span class="pill" id="shop-status-pill">Locked</span>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:10px;">
-        <h4 style="margin:0 0 8px;">New Kitchen Partner Registration</h4>
-        <form id="form-apply">
-          <div class="grid2">
-            <div><label>Kitchen Name<input id="app-name" required placeholder="e.g., Kovai Kitchen" /></label></div>
-            <div><label>Owner Name<input id="app-owner" required placeholder="e.g., Karthik" /></label></div>
-            <div><label>Phone<input id="app-phone" required placeholder="9876543210" /></label></div>
-            <div><label>Set Shop Password<input id="app-pass" type="password" minlength="4" required placeholder="Min 4 characters" /></label></div>
-            <div style="grid-column: 1 / -1;">
-              <label>Full Shop Address (Coimbatore)
-                <input id="app-address" required placeholder="e.g., 12, DB Road, RS Puram, Coimbatore" />
-              </label>
+      <div class="card" style="margin-bottom:12px;">
+        <h4>Admin Login</h4>
+        <div class="row">
+          <input id="login-admin-pin" type="password" placeholder="Admin PIN (1234)" style="max-width:220px; margin:0;" />
+          <button class="btn ok" id="btn-login-admin">Sign In as Admin</button>
+          <span class="pill" id="admin-status-pill">Locked</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <h4>Register New Kitchen</h4>
+        <form id="form-register">
+          <div class="grid-2">
+            <div><label>Kitchen Name<input id="reg-name" required /></label></div>
+            <div><label>Owner Name<input id="reg-owner" required /></label></div>
+            <div><label>Phone<input id="reg-phone" required /></label></div>
+            <div><label>Password<input id="reg-pass" type="password" minlength="4" required /></label></div>
+            <div style="grid-column:1/-1;">
+              <label>Address (Coimbatore)<input id="reg-address" required placeholder="DB Road, RS Puram, Coimbatore" /></label>
               <div class="row" style="margin-top:6px;">
-                <button type="button" class="btn secondary" id="btn-detect-addr">Detect Location from Address</button>
-                <button type="button" class="btn secondary" id="btn-shop-gps">Use Current GPS</button>
-                <small id="shop-loc-status" style="color:var(--muted);">Not detected yet</small>
+                <button type="button" class="btn secondary" id="btn-geocode">Detect Location</button>
+                <button type="button" class="btn secondary" id="btn-reg-gps">Use GPS</button>
+                <small id="reg-loc-status" style="color:var(--muted);">Pending</small>
               </div>
             </div>
             <div>
-              <label>Fallback Area Preset
-                <select id="app-area">
+              <label>Fallback Zone
+                <select id="reg-zone">
                   <option value="rs_puram">RS Puram</option>
                   <option value="gandhipuram">Gandhipuram</option>
                   <option value="peelamedu">Peelamedu</option>
@@ -337,41 +440,33 @@
                 </select>
               </label>
             </div>
-            <div><label>FSSAI Number (Optional)<input id="app-fssai" placeholder="14-digit FSSAI" /></label></div>
-            <div><label>Latitude (Auto/Optional)<input id="app-lat" type="number" step="any" placeholder="11.0086" /></label></div>
-            <div><label>Longitude (Auto/Optional)<input id="app-lng" type="number" step="any" placeholder="76.9535" /></label></div>
+            <div><label>FSSAI (Optional)<input id="reg-fssai" /></label></div>
+            <div><label>Latitude<input id="reg-lat" type="number" step="any" /></label></div>
+            <div><label>Longitude<input id="reg-lng" type="number" step="any" /></label></div>
           </div>
-          <label class="check"><input type="checkbox" id="app-comm" required /> I accept the 10% platform commission terms.</label>
-          <label class="check"><input type="checkbox" id="app-insp" required /> I agree to scheduled kitchen hygiene checks.</label>
-          <label class="check"><input type="checkbox" id="app-fssai-30" required /> I will submit FSSAI details within 30 days of approval.</label>
-          <button class="btn" type="submit">Register & Submit</button>
+          <label class="check"><input type="checkbox" required /> Accept 10% platform commission.</label>
+          <label class="check"><input type="checkbox" required /> Agree to 3-strike hygiene checks.</label>
+          <label class="check"><input type="checkbox" required /> Submit FSSAI within 30 days.</label>
+          <button class="btn" type="submit">Submit Application</button>
         </form>
       </div>
 
-      <div class="card" style="margin-bottom:10px;">
-        <h4 style="margin:0 0 8px;">Admin Login</h4>
-        <label>Admin PIN
-          <input id="admin-pin-input" type="password" placeholder="Enter Admin PIN" />
-        </label>
-        <div class="row" style="margin-top:10px;">
-          <button class="btn ok" id="btn-admin-login">Login as Admin</button>
-          <span class="badge" id="admin-auth-badge">Locked</span>
-        </div>
-      </div>
-
       <div class="row">
-        <button class="btn secondary" id="btn-logout-all">Lock All Portals</button>
-        <button class="btn bad hidden" id="btn-reset">Clear Data</button>
+        <button class="btn secondary" id="btn-lock-all">Lock Staff Sessions</button>
+        <button class="btn bad hidden" id="btn-wipe-data">Reset All Data</button>
       </div>
     </div>
   </div>
 
+  <div class="toast hidden" id="toast"></div>
+
   <script>
-    const STORAGE_KEY = 'og_unavu_v6';
+    const STORAGE_KEY = 'og_unavu_pro_v1';
     const ADMIN_PIN = '1234';
+    const COMMISSION_RATE = 0.10;
     const DAY_MS = 86400000;
 
-    const AREAS = {
+    const ZONES = {
       rs_puram: { label: 'RS Puram', lat: 11.0086, lng: 76.9535 },
       gandhipuram: { label: 'Gandhipuram', lat: 11.0183, lng: 76.9725 },
       peelamedu: { label: 'Peelamedu', lat: 11.0285, lng: 77.0067 },
@@ -379,759 +474,480 @@
       saibaba_colony: { label: 'Saibaba Colony', lat: 11.0357, lng: 76.9462 }
     };
 
-    const DEFAULT_SVG = `
-      <svg viewBox="0 0 48 48" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+    const HEART_SVG = `
+      <svg viewBox="0 0 48 48" width="28" height="28" fill="none">
         <path d="M24 41.5C24 41.5 7 30.8 7 18.2C7 12.6 11.3 8.5 16.5 8.5C20.1 8.5 22.8 10.4 24 12.9C25.2 10.4 27.9 8.5 31.5 8.5C36.7 8.5 41 12.6 41 18.2C41 30.8 24 41.5 24 41.5Z" fill="#fff"/>
-        <path d="M16 24H32M19 29H29" stroke="#f97316" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M16 24H32M19 29H29" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
       </svg>
     `;
 
-    const defaultState = () => ({
+    const emptyState = () => ({
       logoData: '',
       shops: [],
       dishes: [],
       orders: [],
-      cart: []
+      cart: [],
+      eodBatches: []
     });
 
     let state = loadState();
-    let loggedInShopIds = [];
-    let activeShopId = '';
-    let adminUnlocked = false;
-    let userLoc = { ...AREAS.rs_puram, mode: 'rs_puram' };
+    let session = { role: 'customer', admin: false, shopIds: [], activeShopId: '' };
+    let userLoc = { ...ZONES.rs_puram, mode: 'rs_puram' };
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
-      } catch {
-        return defaultState();
-      }
+      try { return { ...emptyState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
+      catch { return emptyState(); }
     }
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
     }
-
-    async function hashPassword(pass) {
-      const data = new TextEncoder().encode(pass);
-      const buf = await crypto.subtle.digest('SHA-256', data);
+    async function hashPass(p) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
+    function distKm(a, b, c, d) {
+      const r = x => (x * Math.PI) / 180, R = 6371;
+      const x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+    function shopKm(shop) {
+      const z = ZONES[shop.zone] || ZONES.rs_puram;
+      return distKm(userLoc.lat, userLoc.lng, typeof shop.lat === 'number' ? shop.lat : z.lat, typeof shop.lng === 'number' ? shop.lng : z.lng);
+    }
+    function isOpenForCustomer(shop) { return shop.status === 'APPROVED' && shop.isOpen && !shop.isHold; }
 
-    function distanceKm(lat1, lon1, lat2, lon2) {
-      const toRad = d => (d * Math.PI) / 180;
-      const R = 6371;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    function fssaiBadge(shop) {
+      if (shop.fssaiVerified && shop.fssai) return `<span class="pill ok">FSSAI: ${esc(shop.fssai)}</span>`;
+      if (!shop.approvedAt) return `<span class="pill warn">FSSAI Pending (30d)</span>`;
+      const left = 30 - Math.floor((Date.now() - shop.approvedAt) / DAY_MS);
+      return left < 0
+        ? `<span class="pill bad">FSSAI Overdue (${Math.abs(left)}d)</span>`
+        : `<span class="pill warn">FSSAI ${left}d left</span>`;
     }
 
-    function canAccessShopPortal() {
-      return adminUnlocked || loggedInShopIds.length > 0;
-    }
-
-    function renderPortalVisibility() {
-      const shopOk = canAccessShopPortal();
-      document.getElementById('tab-shop').classList.toggle('hidden', !shopOk);
-      document.getElementById('tab-admin').classList.toggle('hidden', !adminUnlocked);
-      document.getElementById('shop-auth-badge').textContent = shopOk ? 'Unlocked' : 'Locked';
-      document.getElementById('shop-auth-badge').className = 'badge ' + (shopOk ? 'ok' : '');
-      document.getElementById('admin-auth-badge').textContent = adminUnlocked ? 'Unlocked' : 'Locked';
-      document.getElementById('admin-auth-badge').className = 'badge ' + (adminUnlocked ? 'ok' : '');
-      document.getElementById('btn-reset').classList.toggle('hidden', !adminUnlocked);
-    }
-
-    function renderLogo() {
-      const el = document.getElementById('brand-logo');
-      el.innerHTML = state.logoData
-        ? `<img src="${state.logoData}" alt="OG Unavu Logo" />`
-        : `<div class="logo-fallback">${DEFAULT_SVG}</div>`;
-    }
-
-    function fssaiMeta(shop) {
-      if (shop.fssaiVerified && shop.fssai) return { label: `FSSAI Verified (${shop.fssai})`, cls: 'ok' };
-      if (!shop.approvedAt) return { label: 'FSSAI Pending (30d window)', cls: 'warn' };
-      const daysLeft = 30 - Math.floor((Date.now() - shop.approvedAt) / DAY_MS);
-      if (daysLeft < 0) return { label: `FSSAI Overdue (${Math.abs(daysLeft)}d)`, cls: 'bad' };
-      return { label: `FSSAI: ${daysLeft}d left`, cls: 'warn' };
-    }
-
-    function isVisibleToCustomer(shop) {
-      return shop.status === 'APPROVED' && shop.isOpen && !shop.isHold;
-    }
-
-    function getShopDistanceKm(shop) {
-      const sLat = typeof shop.lat === 'number' ? shop.lat : AREAS[shop.area || 'rs_puram'].lat;
-      const sLng = typeof shop.lng === 'number' ? shop.lng : AREAS[shop.area || 'rs_puram'].lng;
-      return distanceKm(userLoc.lat, userLoc.lng, sLat, sLng);
-    }
-
-    function switchTab(tab) {
-      if (tab === 'shop' && !canAccessShopPortal()) return;
-      if (tab === 'admin' && !adminUnlocked) return;
-      document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['customer', 'shop', 'admin'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-      });
+    function setRole(role) {
+      if (role === 'shop' && !session.admin && !session.shopIds.length) return;
+      if (role === 'admin' && !session.admin) return;
+      session.role = role;
+      document.querySelectorAll('.segmented button').forEach(b => b.classList.toggle('active', b.dataset.role === role));
+      ['customer', 'shop', 'admin'].forEach(r => document.getElementById('view-' + r).classList.toggle('hidden', r !== role));
+      const label = role === 'admin' ? 'Admin Mode' : role === 'shop' ? 'Shop Owner Mode' : 'Customer Mode';
+      document.getElementById('session-pill').textContent = label;
       renderAll();
     }
 
-    const modal = document.getElementById('settings-modal');
-    document.getElementById('btn-open-settings').addEventListener('click', () => {
-      renderPortalVisibility();
-      modal.classList.remove('hidden');
-    });
-    document.getElementById('btn-close-settings').addEventListener('click', () => modal.classList.add('hidden'));
-
-    // Detect Lat/Lng from address (OpenStreetMap Nominatim)
-    document.getElementById('btn-detect-addr').addEventListener('click', async () => {
-      const addr = document.getElementById('app-address').value.trim();
-      const statusEl = document.getElementById('shop-loc-status');
-      if (!addr) {
-        alert('Please enter the shop address first.');
-        return;
-      }
-      statusEl.textContent = 'Detecting location...';
-      statusEl.style.color = 'var(--muted)';
-      try {
-        const query = encodeURIComponent(addr.toLowerCase().includes('coimbatore') ? addr : addr + ', Coimbatore, Tamil Nadu');
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
-        const data = await res.json();
-        if (data && data.length > 0) {
-          document.getElementById('app-lat').value = parseFloat(data[0].lat).toFixed(6);
-          document.getElementById('app-lng').value = parseFloat(data[0].lon).toFixed(6);
-          statusEl.textContent = `Detected: ${Number(data[0].lat).toFixed(4)}, ${Number(data[0].lon).toFixed(4)}`;
-          statusEl.style.color = 'var(--ok)';
-        } else {
-          statusEl.textContent = 'Address not found. Try area/road or Use Current GPS.';
-          statusEl.style.color = 'var(--bad)';
-        }
-      } catch {
-        statusEl.textContent = 'Could not detect address. Use Current GPS.';
-        statusEl.style.color = 'var(--bad)';
-      }
-    });
-
-    // Detect shop current GPS
-    document.getElementById('btn-shop-gps').addEventListener('click', () => {
-      const statusEl = document.getElementById('shop-loc-status');
-      if (!navigator.geolocation) {
-        alert('GPS is not supported on this device.');
-        return;
-      }
-      statusEl.textContent = 'Fetching GPS...';
-      statusEl.style.color = 'var(--muted)';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          document.getElementById('app-lat').value = pos.coords.latitude.toFixed(6);
-          document.getElementById('app-lng').value = pos.coords.longitude.toFixed(6);
-          statusEl.textContent = `GPS Saved: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
-          statusEl.style.color = 'var(--ok)';
-        },
-        () => {
-          statusEl.textContent = 'GPS permission denied.';
-          statusEl.style.color = 'var(--bad)';
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    });
-
-    document.getElementById('btn-shop-login').addEventListener('click', async () => {
-      const idInput = document.getElementById('shop-login-id').value.trim().toLowerCase();
-      const passInput = document.getElementById('shop-login-pass').value;
-      if (!idInput || !passInput) {
-        alert('Enter your phone/kitchen name and password.');
-        return;
-      }
-      const passHash = await hashPassword(passInput);
-      const matches = state.shops.filter(s =>
-        (s.phone.toLowerCase() === idInput || s.name.toLowerCase() === idInput) &&
-        s.passwordHash === passHash
-      );
-      if (!matches.length) {
-        alert('Invalid shop credentials.');
-        return;
-      }
-      loggedInShopIds = matches.map(m => m.id);
-      activeShopId = matches[0].id;
-      document.getElementById('shop-login-pass').value = '';
-      modal.classList.add('hidden');
-      renderPortalVisibility();
-      switchTab('shop');
-    });
-
-    document.getElementById('form-apply').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pass = document.getElementById('app-pass').value;
-      if (pass.length < 4) {
-        alert('Password must be at least 4 characters.');
-        return;
-      }
-      const address = document.getElementById('app-address').value.trim();
-      const area = document.getElementById('app-area').value;
-      let lat = parseFloat(document.getElementById('app-lat').value);
-      let lng = parseFloat(document.getElementById('app-lng').value);
-
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-        try {
-          const query = encodeURIComponent(address.toLowerCase().includes('coimbatore') ? address : address + ', Coimbatore, Tamil Nadu');
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
-          const data = await res.json();
-          if (data && data.length > 0) {
-            lat = parseFloat(data[0].lat);
-            lng = parseFloat(data[0].lon);
-          }
-        } catch {}
-      }
-
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-        lat = AREAS[area].lat;
-        lng = AREAS[area].lng;
-      }
-
-      const passwordHash = await hashPassword(pass);
-      const newShop = {
-        id: 's_' + Date.now(),
-        name: document.getElementById('app-name').value.trim(),
-        owner: document.getElementById('app-owner').value.trim(),
-        phone: document.getElementById('app-phone').value.trim(),
-        address,
-        passwordHash,
-        area,
-        lat,
-        lng,
-        fssai: document.getElementById('app-fssai').value.trim(),
-        status: 'PENDING',
-        isOpen: false,
-        isHold: false,
-        fssaiVerified: false,
-        approvedAt: null,
-        warnings: 0,
-        inspectionsPassed: 0
-      };
-      state.shops.push(newShop);
-      loggedInShopIds = [newShop.id];
-      activeShopId = newShop.id;
-      document.getElementById('shop-loc-status').textContent = 'Not detected yet';
-      document.getElementById('shop-loc-status').style.color = 'var(--muted)';
-      e.target.reset();
-      save();
-      modal.classList.add('hidden');
-      renderPortalVisibility();
-      switchTab('shop');
-      alert('Registered! Location saved and pending admin approval.');
-    });
-
-    document.getElementById('btn-update-shop-pass').addEventListener('click', async () => {
-      const newPass = document.getElementById('owner-new-pass').value;
-      if (newPass.length < 4) {
-        alert('Enter at least 4 characters.');
-        return;
-      }
-      const shop = state.shops.find(s => s.id === activeShopId);
-      if (!shop) return;
-      shop.passwordHash = await hashPassword(newPass);
-      document.getElementById('owner-new-pass').value = '';
-      save();
-      alert('Shop password updated.');
-    });
-
-    document.getElementById('btn-admin-login').addEventListener('click', () => {
-      const pin = document.getElementById('admin-pin-input').value.trim();
-      if (pin !== ADMIN_PIN) {
-        alert('Invalid Admin PIN.');
-        return;
-      }
-      adminUnlocked = true;
-      document.getElementById('admin-pin-input').value = '';
-      modal.classList.add('hidden');
-      renderPortalVisibility();
-      switchTab('admin');
-    });
-
-    document.getElementById('btn-logout-all').addEventListener('click', () => {
-      adminUnlocked = false;
-      loggedInShopIds = [];
-      activeShopId = '';
-      modal.classList.add('hidden');
-      renderPortalVisibility();
-      switchTab('customer');
-    });
-
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      if (!adminUnlocked) return;
-      if (!confirm('Clear all saved kitchens, menus, orders, and logo?')) return;
-      state = defaultState();
-      loggedInShopIds = [];
-      activeShopId = '';
-      save();
-      renderAll();
-    });
-
-    document.querySelectorAll('.tabs button[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById('search-input').addEventListener('input', renderCustomer);
-    document.getElementById('cust-radius').addEventListener('change', renderCustomer);
-
-    document.getElementById('cust-area').addEventListener('change', (e) => {
-      const val = e.target.value;
-      if (val === 'gps') {
-        requestGps();
-      } else {
-        userLoc = { ...AREAS[val], mode: val };
-        document.getElementById('loc-status').textContent = `Location: ${userLoc.label}`;
-        renderCustomer();
-      }
-    });
-
-    document.getElementById('btn-gps').addEventListener('click', () => {
-      document.getElementById('cust-area').value = 'gps';
-      requestGps();
-    });
-
-    function requestGps() {
-      if (!navigator.geolocation) {
-        alert('GPS is not supported on this device.');
-        return;
-      }
-      document.getElementById('loc-status').textContent = 'Fetching GPS...';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userLoc = {
-            label: `GPS (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)})`,
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            mode: 'gps'
-          };
-          document.getElementById('loc-status').textContent = `Location: ${userLoc.label}`;
-          renderCustomer();
-        },
-        () => {
-          alert('GPS permission denied. Using RS Puram fallback.');
-          userLoc = { ...AREAS.rs_puram, mode: 'rs_puram' };
-          document.getElementById('cust-area').value = 'rs_puram';
-          document.getElementById('loc-status').textContent = 'Location: RS Puram';
-          renderCustomer();
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+    function renderChrome() {
+      document.getElementById('brand-logo').innerHTML = state.logoData
+        ? `<img src="${state.logoData}" alt="OG Unavu" />`
+        : HEART_SVG;
+      const shopOk = session.admin || session.shopIds.length > 0;
+      document.getElementById('role-shop').classList.toggle('hidden', !shopOk);
+      document.getElementById('role-admin').classList.toggle('hidden', !session.admin);
+      document.getElementById('shop-status-pill').textContent = shopOk ? 'Unlocked' : 'Locked';
+      document.getElementById('shop-status-pill').className = 'pill ' + (shopOk ? 'ok' : '');
+      document.getElementById('admin-status-pill').textContent = session.admin ? 'Unlocked' : 'Locked';
+      document.getElementById('admin-status-pill').className = 'pill ' + (session.admin ? 'ok' : '');
+      document.getElementById('btn-wipe-data').classList.toggle('hidden', !session.admin);
     }
-
-    // Logo controls
-    document.getElementById('logo-file').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.logoData = String(reader.result || '');
-        save();
-        renderLogo();
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById('btn-save-logo-url').addEventListener('click', () => {
-      const url = document.getElementById('logo-url').value.trim();
-      if (!url) return;
-      state.logoData = url;
-      save();
-      renderLogo();
-    });
-
-    document.getElementById('btn-clear-logo').addEventListener('click', () => {
-      state.logoData = '';
-      document.getElementById('logo-url').value = '';
-      save();
-      renderLogo();
-    });
-
-    document.getElementById('btn-load-sample').addEventListener('click', async () => {
-      const id = 'sample_' + Date.now();
-      state.shops.push({
-        id,
-        name: 'Sample Kitchen',
-        owner: 'Demo Owner',
-        phone: '9000000000',
-        address: 'DB Road, RS Puram, Coimbatore',
-        passwordHash: await hashPassword('sample123'),
-        area: 'rs_puram',
-        lat: AREAS.rs_puram.lat,
-        lng: AREAS.rs_puram.lng,
-        status: 'APPROVED',
-        isOpen: true,
-        isHold: false,
-        fssai: '',
-        fssaiVerified: false,
-        approvedAt: Date.now(),
-        warnings: 0,
-        inspectionsPassed: 0
-      });
-      state.dishes.push(
-        { id: 'sd1_' + Date.now(), shopId: id, name: 'Idli Set', price: 50 },
-        { id: 'sd2_' + Date.now(), shopId: id, name: 'Meals', price: 140 }
-      );
-      activeShopId = id;
-      save();
-      renderAll();
-    });
 
     function renderCustomer() {
-      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const q = document.getElementById('cust-search').value.trim().toLowerCase();
       const maxKm = Number(document.getElementById('cust-radius').value || 5);
-
-      const nearbyShops = state.shops
-        .filter(isVisibleToCustomer)
-        .map(s => ({ ...s, km: getShopDistanceKm(s) }))
+      const list = state.shops
+        .filter(isOpenForCustomer)
+        .map(s => ({ ...s, km: shopKm(s) }))
         .filter(s => s.km <= maxKm)
-        .filter(s => {
-          if (!q) return true;
-          const hasDish = state.dishes.some(d => d.shopId === s.id && d.name.toLowerCase().includes(q));
-          return s.name.toLowerCase().includes(q) || hasDish;
-        })
+        .filter(s => !q || s.name.toLowerCase().includes(q) || state.dishes.some(d => d.shopId === s.id && d.available !== false && d.name.toLowerCase().includes(q)))
         .sort((a, b) => a.km - b.km);
 
-      document.getElementById('open-shop-count').textContent = `${nearbyShops.length} Kitchens (≤${maxKm} km)`;
-      const container = document.getElementById('customer-shops');
-      container.innerHTML = nearbyShops.length ? nearbyShops.map(shop => {
-        const shopDishes = state.dishes.filter(d => d.shopId === shop.id);
+      document.getElementById('cust-shop-count').textContent = `${list.length} Kitchens (≤${maxKm} km)`;
+      document.getElementById('cust-kitchens').innerHTML = list.length ? list.map(s => {
+        const dishes = state.dishes.filter(d => d.shopId === s.id && d.available !== false);
         return `
           <div class="card">
             <div class="row">
               <div>
-                <h3 style="margin:0;">${escapeHtml(shop.name)}</h3>
-                ${shop.address ? `<small style="color:var(--muted);">${escapeHtml(shop.address)}</small>` : ''}
+                <h3 style="margin:0;">${esc(s.name)}</h3>
+                <small style="color:var(--muted);">${esc(s.address || '')}</small>
               </div>
-              <div>
-                <span class="badge">${shop.km.toFixed(1)} km</span>
-                <span class="badge ok">Open</span>
+              <div class="row">
+                <span class="pill">${s.km.toFixed(1)} km</span>
+                <span class="pill ok">Open</span>
               </div>
             </div>
-            <div style="margin-top:8px;">
-              ${shopDishes.map(d => `
-                <div class="item-row">
-                  <span>${escapeHtml(d.name)} — <strong>₹${d.price}</strong></span>
-                  <button class="btn" onclick="addToCart('${d.id}')">Add</button>
+            <div style="margin-top:10px;">
+              ${dishes.map(d => `
+                <div class="line">
+                  <span>${esc(d.name)} — <strong>₹${d.price}</strong></span>
+                  <button class="btn" onclick="addCart('${d.id}')">Add</button>
                 </div>
-              `).join('') || '<small style="color:var(--muted);">Menu coming soon.</small>'}
+              `).join('') || '<small style="color:var(--muted);">No dishes available right now.</small>'}
             </div>
           </div>
         `;
       }).join('') : `<div class="card">No open kitchens within ${maxKm} km.</div>`;
 
-      const cartEl = document.getElementById('cart-items');
-      if (!state.cart.length) {
-        cartEl.innerHTML = 'Your cart is empty.';
-      } else {
-        cartEl.innerHTML = state.cart.map((c, idx) => `
-          <div class="item-row">
-            <span>${escapeHtml(c.name)} (x${c.qty}) — ₹${c.price * c.qty}</span>
-            <button class="btn secondary" onclick="removeCart(${idx})">Remove</button>
-          </div>
-        `).join('');
-      }
-      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-      document.getElementById('cart-total').textContent = `Total: ₹${total}`;
-
-      const ordEl = document.getElementById('customer-orders');
-      ordEl.innerHTML = state.orders.length ? state.orders.map(o => `
-        <div class="item-row">
-          <span><strong>${o.id}</strong> • ${escapeHtml(o.shopName)} • ₹${o.total}</span>
-          <span class="badge">${o.status}</span>
+      const cartEl = document.getElementById('cart-list');
+      cartEl.innerHTML = state.cart.length ? state.cart.map((c, i) => `
+        <div class="line">
+          <span>${esc(c.name)} × ${c.qty} — ₹${c.price * c.qty}</span>
+          <button class="btn secondary" onclick="delCart(${i})">Remove</button>
         </div>
-      `).join('') : 'No orders yet.';
+      `).join('') : 'Cart is empty.';
+      const total = state.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      document.getElementById('cart-total').textContent = `₹${total}`;
+
+      document.getElementById('cust-orders').innerHTML = state.orders.length ? state.orders.map(o => `
+        <div class="line">
+          <div>
+            <strong>${o.id}</strong> • ${esc(o.shopName)} • ₹${o.total}
+            ${o.address ? `<br/><small style="color:var(--muted);">${esc(o.address)}</small>` : ''}
+          </div>
+          <span class="pill ${o.status === 'DELIVERED' ? 'ok' : o.status === 'CANCELLED' ? 'bad' : 'warn'}">${o.status}</span>
+        </div>
+      `).join('') : 'No orders placed yet.';
     }
 
-    window.addToCart = (dishId) => {
-      const dish = state.dishes.find(d => d.id === dishId);
-      if (!dish) return;
-      if (state.cart.length && state.cart[0].shopId !== dish.shopId) {
-        alert('You can order from one kitchen at a time.');
+    function renderShop() {
+      const allowed = session.admin ? state.shops : state.shops.filter(s => session.shopIds.includes(s.id));
+      const sel = document.getElementById('shop-switcher');
+      if (!allowed.length) {
+        sel.innerHTML = '<option>No kitchens</option>';
+        document.getElementById('shop-meta').textContent = 'Sign in with a shop account.';
+        document.getElementById('shop-kpis').innerHTML = '';
+        document.getElementById('shop-orders').innerHTML = '';
+        document.getElementById('shop-menu').innerHTML = '';
         return;
       }
-      const existing = state.cart.find(c => c.id === dish.id);
-      if (existing) existing.qty += 1;
-      else state.cart.push({ id: dish.id, shopId: dish.shopId, name: dish.name, price: dish.price, qty: 1 });
-      save();
-      renderCustomer();
-    };
+      if (!allowed.some(s => s.id === session.activeShopId)) session.activeShopId = allowed[0].id;
+      sel.innerHTML = allowed.map(s => `<option value="${s.id}" ${s.id === session.activeShopId ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+      const shop = allowed.find(s => s.id === session.activeShopId) || allowed[0];
 
-    window.removeCart = (idx) => {
-      state.cart.splice(idx, 1);
-      save();
-      renderCustomer();
-    };
-
-    document.getElementById('btn-checkout').addEventListener('click', () => {
-      if (!state.cart.length) return;
-      const shopId = state.cart[0].shopId;
-      const shop = state.shops.find(s => s.id === shopId);
-      if (!shop || !isVisibleToCustomer(shop)) {
-        alert('This kitchen is currently closed.');
-        return;
-      }
-      const km = getShopDistanceKm(shop);
-      if (km > 5) {
-        alert(`Orders are only allowed within 5 km. This kitchen is ${km.toFixed(1)} km away.`);
-        return;
-      }
-      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const commission = Math.round(total * 0.1);
-      const id = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-      state.orders.unshift({
-        id,
-        shopId,
-        shopName: shop.name,
-        distanceKm: Number(km.toFixed(1)),
-        items: [...state.cart],
-        total,
-        commission,
-        payout: total - commission,
-        status: 'PENDING'
-      });
-      state.cart = [];
-      save();
-      renderAll();
-      alert(`Order placed: ${id}`);
-    });
-
-    document.getElementById('owner-shop-select').addEventListener('change', (e) => {
-      activeShopId = e.target.value;
-      renderOwner();
-    });
-
-    document.getElementById('form-dish').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const shop = state.shops.find(s => s.id === activeShopId);
-      if (!shop || shop.status !== 'APPROVED') {
-        alert('Kitchen must be approved before adding dishes.');
-        return;
-      }
-      const name = document.getElementById('dish-name').value.trim();
-      const price = Number(document.getElementById('dish-price').value);
-      state.dishes.push({ id: 'd_' + Date.now(), shopId: shop.id, name, price });
-      e.target.reset();
-      save();
-      renderAll();
-    });
-
-    function renderOwner() {
-      const allowedShops = adminUnlocked
-        ? state.shops
-        : state.shops.filter(s => loggedInShopIds.includes(s.id));
-
-      const sel = document.getElementById('owner-shop-select');
-      if (!allowedShops.length) {
-        sel.innerHTML = '<option value="">No kitchens available</option>';
-        document.getElementById('owner-shop-status').innerHTML = '<small style="color:var(--muted);">Login with your shop credentials in Settings.</small>';
-        document.getElementById('owner-dishes').innerHTML = '';
-        document.getElementById('owner-orders').innerHTML = '';
-        return;
-      }
-      if (!allowedShops.some(s => s.id === activeShopId)) {
-        activeShopId = allowedShops[0].id;
-      }
-      sel.innerHTML = allowedShops.map(s => `<option value="${s.id}" ${s.id === activeShopId ? 'selected' : ''}>${escapeHtml(s.name)} (${s.status})</option>`).join('');
-      const shop = allowedShops.find(s => s.id === activeShopId) || allowedShops[0];
-
-      const fMeta = fssaiMeta(shop);
-      document.getElementById('owner-shop-status').innerHTML = `
-        <div class="row">
-          <div>
-            <span class="badge ${shop.status === 'APPROVED' ? 'ok' : shop.status === 'TERMINATED' ? 'bad' : 'warn'}">${shop.status}</span>
-            <span class="badge ${fMeta.cls}">${fMeta.label}</span>
-            <span class="badge ${shop.warnings >= 2 ? 'bad' : 'warn'}">Warnings: ${shop.warnings}/3</span>
-            ${shop.isHold ? '<span class="badge bad">ON HOLD</span>' : ''}
-          </div>
-          <button class="btn secondary" onclick="toggleOpen('${shop.id}')">${shop.isOpen ? 'Close Kitchen' : 'Open Kitchen'}</button>
-        </div>
-        ${shop.address ? `<div style="margin-top:8px;"><small style="color:var(--muted);">Address: ${escapeHtml(shop.address)}</small></div>` : ''}
-        <div class="grid2" style="margin-top:10px;">
-          <div><label>FSSAI Number<input id="owner-fssai-input" value="${escapeHtml(shop.fssai || '')}" placeholder="14-digit FSSAI" /></label></div>
-          <div style="align-self:end;"><button class="btn" onclick="saveOwnerFssai('${shop.id}')">Save FSSAI</button></div>
-        </div>
-      `;
-
-      const dishes = state.dishes.filter(d => d.shopId === shop.id);
-      document.getElementById('owner-dishes').innerHTML = dishes.length ? dishes.map(d => `
-        <div class="item-row">
-          <span>${escapeHtml(d.name)}</span>
-          <div class="row">
-            <input type="number" value="${d.price}" style="width:95px; margin:0;" onchange="updateDishPrice('${d.id}', this.value)" />
-            <button class="btn bad" onclick="deleteDish('${d.id}')">Delete</button>
-          </div>
-        </div>
-      `).join('') : '<small style="color:var(--muted);">No dishes yet.</small>';
+      document.getElementById('shop-meta').innerHTML =
+        `${esc(shop.address || '')} • <span class="pill ${shop.status === 'APPROVED' ? 'ok' : 'warn'}">${shop.status}</span> ` +
+        `<span class="pill ${shop.isOpen ? 'ok' : ''}">${shop.isOpen ? 'OPEN' : 'CLOSED'}</span> ` +
+        `${shop.isHold ? '<span class="pill bad">ON HOLD</span>' : ''} ${fssaiBadge(shop)}`;
 
       const orders = state.orders.filter(o => o.shopId === shop.id);
-      document.getElementById('owner-orders').innerHTML = orders.length ? orders.map(o => `
-        <div class="item-row">
-          <span><strong>${o.id}</strong> • Total ₹${o.total} • 10% Fee ₹${o.commission} • Payout ₹${o.payout}</span>
-          <div class="row">
-            <span class="badge">${o.status}</span>
-            ${o.status === 'PENDING' ? `<button class="btn ok" onclick="setOrderStatus('${o.id}','PREPARING')">Accept</button>` : ''}
-            ${o.status === 'PREPARING' ? `<button class="btn" onclick="setOrderStatus('${o.id}','DELIVERED')">Delivered</button>` : ''}
-          </div>
-        </div>
-      `).join('') : '<small style="color:var(--muted);">No orders yet.</small>';
-    }
-
-    window.toggleOpen = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (!s || s.status !== 'APPROVED' || s.isHold) return;
-      s.isOpen = !s.isOpen;
-      save();
-      renderAll();
-    };
-
-    window.saveOwnerFssai = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (!s) return;
-      s.fssai = document.getElementById('owner-fssai-input').value.trim();
-      s.fssaiVerified = false;
-      save();
-      renderAll();
-      alert('FSSAI saved for admin verification.');
-    };
-
-    window.updateDishPrice = (id, val) => {
-      const d = state.dishes.find(x => x.id === id);
-      if (d && Number(val) > 0) { d.price = Number(val); save(); renderAll(); }
-    };
-
-    window.deleteDish = (id) => {
-      state.dishes = state.dishes.filter(x => x.id !== id);
-      save();
-      renderAll();
-    };
-
-    window.setOrderStatus = (id, status) => {
-      const o = state.orders.find(x => x.id === id);
-      if (o) { o.status = status; save(); renderAll(); }
-    };
-
-    function renderAdmin() {
-      const totalRev = state.orders.reduce((s, o) => s + o.total, 0);
-      const totalComm = state.orders.reduce((s, o) => s + o.commission, 0);
-      document.getElementById('admin-kpis').innerHTML = `
-        <div class="kpi"><small>Kitchens</small><b>${state.shops.length}</b></div>
-        <div class="kpi"><small>Orders</small><b>${state.orders.length}</b></div>
-        <div class="kpi"><small>GMV</small><b>₹${totalRev}</b></div>
-        <div class="kpi"><small>10% Commission</small><b>₹${totalComm}</b></div>
+      const delivered = orders.filter(o => o.status === 'DELIVERED');
+      const gross = delivered.reduce((s, o) => s + o.total, 0);
+      const fee = delivered.reduce((s, o) => s + o.commission, 0);
+      document.getElementById('shop-kpis').innerHTML = `
+        <div class="kpi"><span>Total Orders</span><strong>${orders.length}</strong></div>
+        <div class="kpi"><span>Delivered Gross</span><strong>₹${gross}</strong></div>
+        <div class="kpi"><span>10% Platform Fee</span><strong>₹${fee}</strong></div>
+        <div class="kpi"><span>Net Payout</span><strong>₹${gross - fee}</strong></div>
       `;
 
-      document.getElementById('admin-shops').innerHTML = state.shops.length ? state.shops.map(s => {
-        const fMeta = fssaiMeta(s);
-        return `
-          <div class="card" style="margin:8px 0;">
-            <div class="row">
-              <div>
-                <strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.owner)} • ${escapeHtml(s.phone)})<br/>
-                ${s.address ? `<small style="color:var(--muted);">${escapeHtml(s.address)}</small><br/>` : ''}
-                <span class="badge">${s.status}</span>
-                <span class="badge ${fMeta.cls}">${fMeta.label}</span>
-                <span class="badge ${s.warnings >= 2 ? 'bad' : 'warn'}">Warnings: ${s.warnings}/3</span>
-                <span class="badge">Checks Passed: ${s.inspectionsPassed}</span>
-              </div>
-              <div class="row">
-                ${s.status === 'PENDING' ? `
-                  <button class="btn ok" onclick="approveShop('${s.id}')">Approve</button>
-                  <button class="btn bad" onclick="rejectShop('${s.id}')">Reject</button>
-                ` : ''}
-                ${s.status === 'APPROVED' ? `
-                  <button class="btn warn" onclick="toggleHold('${s.id}')">${s.isHold ? 'Resume' : 'Hold'}</button>
-                  <button class="btn secondary" onclick="passInspection('${s.id}')">Pass Check</button>
-                  <button class="btn bad" onclick="issueWarning('${s.id}')">Warning</button>
-                  ${s.fssai && !s.fssaiVerified ? `<button class="btn ok" onclick="verifyFssai('${s.id}')">Verify FSSAI</button>` : ''}
-                ` : ''}
-                <button class="btn bad" onclick="deleteShop('${s.id}')">Delete</button>
-              </div>
-            </div>
+      document.getElementById('shop-orders').innerHTML = orders.length ? orders.map(o => `
+        <div class="line">
+          <div>
+            <strong>${o.id}</strong> • ₹${o.total} (Net ₹${o.payout})
+            <br/><small style="color:var(--muted);">${esc(o.address || 'Pickup')}</small>
           </div>
-        `;
-      }).join('') : '<small style="color:var(--muted);">No kitchens added yet.</small>';
-
-      document.getElementById('admin-orders').innerHTML = state.orders.length ? state.orders.map(o => `
-        <div class="item-row">
-          <span><strong>${o.id}</strong> • ${escapeHtml(o.shopName)} • ₹${o.total} (Fee: ₹${o.commission})</span>
-          <span class="badge">${o.status}</span>
+          <div class="row">
+            <span class="pill">${o.status}</span>
+            ${o.status === 'PENDING' ? `<button class="btn ok" onclick="updOrder('${o.id}','PREPARING')">Accept</button><button class="btn bad" onclick="updOrder('${o.id}','CANCELLED')">Cancel</button>` : ''}
+            ${o.status === 'PREPARING' ? `<button class="btn" onclick="updOrder('${o.id}','OUT_FOR_DELIVERY')">Dispatch</button>` : ''}
+            ${o.status === 'OUT_FOR_DELIVERY' ? `<button class="btn ok" onclick="updOrder('${o.id}','DELIVERED')">Delivered</button>` : ''}
+          </div>
         </div>
-      `).join('') : '<small style="color:var(--muted);">No orders yet.</small>';
+      `).join('') : 'No orders yet.';
+
+      const dishes = state.dishes.filter(d => d.shopId === shop.id);
+      document.getElementById('shop-menu').innerHTML = dishes.length ? dishes.map(d => `
+        <div class="line">
+          <span>${esc(d.name)} — <strong>₹${d.price}</strong></span>
+          <div class="row">
+            <button class="btn secondary" onclick="toggleDish('${d.id}')">${d.available === false ? 'Enable' : 'Pause'}</button>
+            <button class="btn bad" onclick="delDish('${d.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') : '<small style="color:var(--muted);">No dishes added yet.</small>';
     }
 
-    window.approveShop = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (!s) return;
-      s.status = 'APPROVED';
-      s.approvedAt = s.approvedAt || Date.now();
-      s.isHold = false;
-      save();
-      renderAll();
-    };
+    function computeEodRows() {
+      return state.shops.map(s => {
+        const sOrders = state.orders.filter(o => o.shopId === s.id && !o.eodBatchId);
+        const del = sOrders.filter(o => o.status === 'DELIVERED');
+        const canc = sOrders.filter(o => o.status === 'CANCELLED');
+        const gross = del.reduce((a, b) => a + b.total, 0);
+        const fee = del.reduce((a, b) => a + b.commission, 0);
+        return { shopId: s.id, name: s.name, deliveredCount: del.length, cancelledCount: canc.length, gross, fee, payout: gross - fee };
+      });
+    }
 
-    window.rejectShop = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (s) { s.status = 'REJECTED'; s.isOpen = false; save(); renderAll(); }
-    };
+    function renderAdmin() {
+      const rows = computeEodRows();
+      const totalGross = rows.reduce((a, b) => a + b.gross, 0);
+      const totalFee = rows.reduce((a, b) => a + b.fee, 0);
+      document.getElementById('admin-kpis').innerHTML = `
+        <div class="kpi"><span>Kitchens</span><strong>${state.shops.length}</strong></div>
+        <div class="kpi"><span>Open EOD Gross</span><strong>₹${totalGross}</strong></div>
+        <div class="kpi"><span>10% Commission</span><strong>₹${totalFee}</strong></div>
+        <div class="kpi"><span>Net Payout Due</span><strong>₹${totalGross - totalFee}</strong></div>
+      `;
 
-    window.toggleHold = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (s) { s.isHold = !s.isHold; save(); renderAll(); }
-    };
+      document.getElementById('eod-tbody').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td><strong>${esc(r.name)}</strong></td>
+          <td>${r.deliveredCount}</td>
+          <td>${r.cancelledCount}</td>
+          <td>₹${r.gross}</td>
+          <td>₹${r.fee}</td>
+          <td><strong>₹${r.payout}</strong></td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" style="color:var(--muted);">No unsettled kitchen data.</td></tr>';
 
-    window.passInspection = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (s) { s.inspectionsPassed += 1; save(); renderAll(); }
-    };
+      document.getElementById('eod-history').innerHTML = state.eodBatches.length
+        ? state.eodBatches.map(b => `<div class="line"><span><strong>${b.id}</strong> • ${b.closedAt} • Gross ₹${b.gross} • Fee ₹${b.fee} • Payout ₹${b.payout}</span><span class="pill ok">Settled</span></div>`).join('')
+        : '<small style="color:var(--muted);">No closed EOD batches yet.</small>';
 
-    window.issueWarning = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (!s) return;
-      s.warnings += 1;
-      if (s.warnings >= 3) {
-        s.status = 'TERMINATED';
-        s.isOpen = false;
-        s.isHold = true;
-        alert(`${s.name} has been terminated after 3 hygiene warnings.`);
-      }
-      save();
-      renderAll();
-    };
-
-    window.verifyFssai = (id) => {
-      const s = state.shops.find(x => x.id === id);
-      if (s) { s.fssaiVerified = true; save(); renderAll(); }
-    };
-
-    window.deleteShop = (id) => {
-      if (!confirm('Delete this kitchen and all of its dishes?')) return;
-      state.shops = state.shops.filter(x => x.id !== id);
-      state.dishes = state.dishes.filter(d => d.shopId !== id);
-      if (state.cart[0]?.shopId === id) state.cart = [];
-      loggedInShopIds = loggedInShopIds.filter(x => x !== id);
-      if (activeShopId === id) activeShopId = loggedInShopIds[0] || '';
-      save();
-      renderAll();
-    };
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+      document.getElementById('admin-shops').innerHTML = state.shops.length ? state.shops.map(s => `
+        <div class="card" style="margin:8px 0;">
+          <div class="row">
+            <div>
+              <strong>${esc(s.name)}</strong> (${esc(s.owner)} • ${esc(s.phone)})
+              <br/><small style="color:var(--muted);">${esc(s.address || '')}</small>
+              <div style="margin-top:6px;">
+                <span class="pill">${s.status}</span>
+                ${fssaiBadge(s)}
+                <span class="pill ${s.warnings >= 2 ? 'bad' : 'warn'}">Strikes: ${s.warnings}/3</span>
+              </div>
+            </div>
+            <div class="row">
+              ${s.status === 'PENDING' ? `<button class="btn ok" onclick="approveShop('${s.id}')">Approve</button><button class="btn bad" onclick="rejectShop('${s.id}')">Reject</button>` : ''}
+              ${s.status === 'APPROVED' ? `<button class="btn warn" onclick="holdShop('${s.id}')">${s.isHold ? 'Resume' : 'Hold'}</button><button class="btn bad" onclick="strikeShop('${s.id}')">Strike</button>${s.fssai && !s.fssaiVerified ? `<button class="btn ok" onclick="verifyFssai('${s.id}')">Verify FSSAI</button>` : ''}` : ''}
+              <button class="btn bad" onclick="deleteShop('${s.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<small style="color:var(--muted);">No kitchens registered.</small>';
     }
 
     function renderAll() {
-      renderPortalVisibility();
-      renderLogo();
+      renderChrome();
       renderCustomer();
-      renderOwner();
+      renderShop();
       renderAdmin();
+    }
+
+    // Customer actions
+    window.addCart = (id) => {
+      const d = state.dishes.find(x => x.id === id);
+      if (!d) return;
+      if (state.cart.length && state.cart[0].shopId !== d.shopId) { toast('Order from one kitchen at a time.'); return; }
+      const ex = state.cart.find(c => c.id === d.id);
+      if (ex) ex.qty += 1; else state.cart.push({ id: d.id, shopId: d.shopId, name: d.name, price: d.price, qty: 1 });
+      save(); renderCustomer();
+    };
+    window.delCart = (i) => { state.cart.splice(i, 1); save(); renderCustomer(); };
+
+    document.getElementById('btn-place-order').addEventListener('click', () => {
+      if (!state.cart.length) { toast('Cart is empty.'); return; }
+      const shop = state.shops.find(s => s.id === state.cart[0].shopId);
+      if (!shop || !isOpenForCustomer(shop)) { toast('Kitchen is closed.'); return; }
+      const km = shopKm(shop);
+      if (km > 5) { toast(`Outside 5 km limit (${km.toFixed(1)} km).`); return; }
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const commission = Math.round(total * COMMISSION_RATE);
+      const id = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      state.orders.unshift({
+        id, shopId: shop.id, shopName: shop.name,
+        address: document.getElementById('cust-address').value.trim(),
+        items: [...state.cart], total, commission, payout: total - commission,
+        status: 'PENDING', createdAt: Date.now()
+      });
+      state.cart = [];
+      save(); renderAll(); toast(`Order placed: ${id}`);
+    });
+
+    // Shop actions
+    document.getElementById('shop-switcher').addEventListener('change', e => { session.activeShopId = e.target.value; renderShop(); });
+    document.getElementById('btn-toggle-open').addEventListener('click', () => {
+      const s = state.shops.find(x => x.id === session.activeShopId);
+      if (!s || s.status !== 'APPROVED' || s.isHold) { toast('Kitchen cannot open right now.'); return; }
+      s.isOpen = !s.isOpen; save(); renderAll();
+    });
+    document.getElementById('form-menu').addEventListener('submit', e => {
+      e.preventDefault();
+      const s = state.shops.find(x => x.id === session.activeShopId);
+      if (!s || s.status !== 'APPROVED') { toast('Approve kitchen first.'); return; }
+      state.dishes.push({ id: 'd_' + Date.now(), shopId: s.id, name: document.getElementById('menu-name').value.trim(), price: Number(document.getElementById('menu-price').value), available: true });
+      e.target.reset(); save(); renderAll(); toast('Dish added.');
+    });
+    window.toggleDish = id => { const d = state.dishes.find(x => x.id === id); if (d) { d.available = d.available === false; save(); renderShop(); } };
+    window.delDish = id => { state.dishes = state.dishes.filter(x => x.id !== id); save(); renderShop(); };
+    window.updOrder = (id, status) => { const o = state.orders.find(x => x.id === id); if (o) { o.status = status; save(); renderAll(); } };
+    document.getElementById('btn-save-shop-pass').addEventListener('click', async () => {
+      const p = document.getElementById('shop-new-pass').value;
+      if (p.length < 4) { toast('Minimum 4 characters.'); return; }
+      const s = state.shops.find(x => x.id === session.activeShopId);
+      if (s) { s.passwordHash = await hashPass(p); document.getElementById('shop-new-pass').value = ''; save(); toast('Password updated.'); }
+    });
+
+    // Admin actions & EOD
+    window.approveShop = id => { const s = state.shops.find(x => x.id === id); if (s) { s.status = 'APPROVED'; s.approvedAt = s.approvedAt || Date.now(); s.isHold = false; save(); renderAll(); } };
+    window.rejectShop = id => { const s = state.shops.find(x => x.id === id); if (s) { s.status = 'REJECTED'; s.isOpen = false; save(); renderAll(); } };
+    window.holdShop = id => { const s = state.shops.find(x => x.id === id); if (s) { s.isHold = !s.isHold; if (s.isHold) s.isOpen = false; save(); renderAll(); } };
+    window.strikeShop = id => {
+      const s = state.shops.find(x => x.id === id);
+      if (!s) return;
+      s.warnings += 1;
+      if (s.warnings >= 3) { s.status = 'TERMINATED'; s.isOpen = false; s.isHold = true; toast(`${s.name} terminated (3 strikes).`); }
+      save(); renderAll();
+    };
+    window.verifyFssai = id => { const s = state.shops.find(x => x.id === id); if (s) { s.fssaiVerified = true; save(); renderAll(); } };
+    window.deleteShop = id => {
+      if (!confirm('Delete kitchen and its dishes?')) return;
+      state.shops = state.shops.filter(x => x.id !== id);
+      state.dishes = state.dishes.filter(d => d.shopId !== id);
+      if (state.cart[0]?.shopId === id) state.cart = [];
+      save(); renderAll();
+    };
+    document.getElementById('btn-add-sample').addEventListener('click', async () => {
+      const id = 'sample_' + Date.now();
+      state.shops.push({
+        id, name: 'Kovai Mess', owner: 'Demo', phone: '9000000000', address: 'DB Road, RS Puram, Coimbatore',
+        passwordHash: await hashPass('1234'), zone: 'rs_puram', lat: ZONES.rs_puram.lat, lng: ZONES.rs_puram.lng,
+        fssai: '', fssaiVerified: false, status: 'APPROVED', isOpen: true, isHold: false, approvedAt: Date.now(), warnings: 0
+      });
+      state.dishes.push({ id: 'sd1_' + Date.now(), shopId: id, name: 'Meals', price: 140, available: true });
+      save(); renderAll(); toast('Sample kitchen loaded.');
+    });
+
+    document.getElementById('btn-close-eod').addEventListener('click', () => {
+      const rows = computeEodRows();
+      const gross = rows.reduce((a, b) => a + b.gross, 0);
+      if (!gross) { toast('No delivered orders to close.'); return; }
+      const fee = rows.reduce((a, b) => a + b.fee, 0);
+      const batchId = 'EOD-' + Date.now().toString().slice(-6);
+      state.orders.forEach(o => { if (o.status === 'DELIVERED' && !o.eodBatchId) o.eodBatchId = batchId; });
+      state.eodBatches.unshift({ id: batchId, closedAt: new Date().toLocaleString('en-IN'), gross, fee, payout: gross - fee });
+      save(); renderAll(); toast(`Closed ${batchId}`);
+    });
+
+    document.getElementById('btn-export-eod').addEventListener('click', () => {
+      const rows = computeEodRows();
+      const csv = ['Kitchen,Delivered,Cancelled,Gross,Commission10,NetPayout']
+        .concat(rows.map(r => `"${r.name}",${r.deliveredCount},${r.cancelledCount},${r.gross},${r.fee},${r.payout}`))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `og-unavu-eod-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
+
+    // Logo & access modal
+    document.getElementById('logo-file').addEventListener('change', e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { state.logoData = String(r.result || ''); save(); renderChrome(); }; r.readAsDataURL(f);
+    });
+    document.getElementById('btn-apply-logo').addEventListener('click', () => { state.logoData = document.getElementById('logo-url').value.trim(); save(); renderChrome(); });
+    document.getElementById('btn-reset-logo').addEventListener('click', () => { state.logoData = ''; save(); renderChrome(); });
+
+    const modal = document.getElementById('access-modal');
+    document.getElementById('btn-open-access').addEventListener('click', () => { renderChrome(); modal.classList.remove('hidden'); });
+    document.getElementById('btn-close-access').addEventListener('click', () => modal.classList.add('hidden'));
+
+    document.getElementById('btn-login-shop').addEventListener('click', async () => {
+      const id = document.getElementById('login-shop-id').value.trim().toLowerCase();
+      const h = await hashPass(document.getElementById('login-shop-pass').value);
+      const matches = state.shops.filter(s => (s.phone.toLowerCase() === id || s.name.toLowerCase() === id) && s.passwordHash === h);
+      if (!matches.length) { toast('Invalid shop credentials.'); return; }
+      session.shopIds = matches.map(m => m.id);
+      session.activeShopId = matches[0].id;
+      modal.classList.add('hidden');
+      setRole('shop');
+    });
+
+    document.getElementById('btn-login-admin').addEventListener('click', () => {
+      if (document.getElementById('login-admin-pin').value.trim() !== ADMIN_PIN) { toast('Invalid Admin PIN.'); return; }
+      session.admin = true;
+      modal.classList.add('hidden');
+      setRole('admin');
+    });
+
+    document.getElementById('btn-lock-all').addEventListener('click', () => {
+      session.admin = false; session.shopIds = []; session.activeShopId = '';
+      modal.classList.add('hidden');
+      setRole('customer');
+    });
+
+    document.getElementById('btn-wipe-data').addEventListener('click', () => {
+      if (!session.admin || !confirm('Reset all app data?')) return;
+      state = emptyState(); session.admin = false; session.shopIds = []; save();
+      modal.classList.add('hidden'); setRole('customer');
+    });
+
+    document.getElementById('btn-geocode').addEventListener('click', async () => {
+      const addr = document.getElementById('reg-address').value.trim();
+      if (!addr) return;
+      const st = document.getElementById('reg-loc-status');
+      st.textContent = 'Detecting...';
+      try {
+        const q = encodeURIComponent(addr.toLowerCase().includes('coimbatore') ? addr : addr + ', Coimbatore, Tamil Nadu');
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`);
+        const d = await res.json();
+        if (d?.[0]) {
+          document.getElementById('reg-lat').value = Number(d[0].lat).toFixed(6);
+          document.getElementById('reg-lng').value = Number(d[0].lon).toFixed(6);
+          st.textContent = 'Detected';
+        } else st.textContent = 'Not found';
+      } catch { st.textContent = 'Use GPS'; }
+    });
+
+    document.getElementById('btn-reg-gps').addEventListener('click', () => {
+      navigator.geolocation?.getCurrentPosition(p => {
+        document.getElementById('reg-lat').value = p.coords.latitude.toFixed(6);
+        document.getElementById('reg-lng').value = p.coords.longitude.toFixed(6);
+        document.getElementById('reg-loc-status').textContent = 'GPS Saved';
+      });
+    });
+
+    document.getElementById('form-register').addEventListener('submit', async e => {
+      e.preventDefault();
+      const zone = document.getElementById('reg-zone').value;
+      const lat = parseFloat(document.getElementById('reg-lat').value);
+      const lng = parseFloat(document.getElementById('reg-lng').value);
+      const s = {
+        id: 's_' + Date.now(),
+        name: document.getElementById('reg-name').value.trim(),
+        owner: document.getElementById('reg-owner').value.trim(),
+        phone: document.getElementById('reg-phone').value.trim(),
+        address: document.getElementById('reg-address').value.trim(),
+        passwordHash: await hashPass(document.getElementById('reg-pass').value),
+        zone,
+        lat: Number.isFinite(lat) ? lat : ZONES[zone].lat,
+        lng: Number.isFinite(lng) ? lng : ZONES[zone].lng,
+        fssai: document.getElementById('reg-fssai').value.trim(),
+        fssaiVerified: false, status: 'PENDING', isOpen: false, isHold: false, approvedAt: null, warnings: 0
+      };
+      state.shops.push(s); session.shopIds = [s.id]; session.activeShopId = s.id;
+      e.target.reset(); save(); modal.classList.add('hidden');
+      setRole('shop'); toast('Registered & pending approval.');
+    });
+
+    document.querySelectorAll('.segmented button').forEach(b => b.addEventListener('click', () => setRole(b.dataset.role)));
+    document.getElementById('cust-search').addEventListener('input', renderCustomer);
+    document.getElementById('cust-radius').addEventListener('change', renderCustomer);
+    document.getElementById('cust-zone').addEventListener('change', e => {
+      if (e.target.value === 'gps') useCustGps();
+      else { userLoc = { ...ZONES[e.target.value], mode: e.target.value }; document.getElementById('cust-loc-text').textContent = `Zone: ${userLoc.label}`; renderCustomer(); }
+    });
+    document.getElementById('btn-cust-gps').addEventListener('click', () => { document.getElementById('cust-zone').value = 'gps'; useCustGps(); });
+    function useCustGps() {
+      navigator.geolocation?.getCurrentPosition(p => {
+        userLoc = { label: `GPS (${p.coords.latitude.toFixed(3)}, ${p.coords.longitude.toFixed(3)})`, lat: p.coords.latitude, lng: p.coords.longitude, mode: 'gps' };
+        document.getElementById('cust-loc-text').textContent = `Zone: ${userLoc.label}`; renderCustomer();
+      });
     }
 
     renderAll();
