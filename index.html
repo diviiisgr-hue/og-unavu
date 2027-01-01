@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OG Unavu — Coimbatore Multi-Tenant Food Platform</title>
+  <style>
+    :root {
+      --primary: #f97316;
+      --primary-dark: #ea580c;
+      --dark: #18181b;
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --border: #e4e4e7;
+      --muted: #71717a;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header small { color: #d4d4d8; display: block; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tabs button {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    input, select, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 6px;
+      background: #fff;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn.secondary { background: #e4e4e7; color: var(--dark); }
+    .btn.ok { background: var(--ok); }
+    .btn.warn { background: var(--warn); }
+    .btn.bad { background: var(--bad); }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f4f4f5;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.bad { background: #fee2e2; color: #991b1b; }
+    .hidden { display: none; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi b { font-size: 20px; display: block; margin-top: 4px; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); gap: 8px; }
+    label.check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: 13px; }
+    label.check input { width: auto; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>OG Unavu (OG உணவு)</h1>
+      <small>Coimbatore • 10% Commission • 30-Day FSSAI • 3-Strike Hygiene</small>
+    </div>
+    <button class="btn secondary" id="btn-reset">Reset Data</button>
+  </header>
+
+  <div class="wrap">
+    <div class="tabs">
+      <button class="active" data-tab="customer">Customer</button>
+      <button data-tab="shop">Shop Owner</button>
+      <button data-tab="admin">Admin</button>
+    </div>
+
+    <!-- CUSTOMER -->
+    <section id="view-customer">
+      <div class="card">
+        <div class="row">
+          <input id="search-input" placeholder="கடை அல்லது உணவு தேடுங்கள்..." style="margin:0; max-width:340px;" />
+          <span class="badge" id="open-shop-count">0 Open Shops</span>
+        </div>
+      </div>
+      <div id="customer-shops"></div>
+
+      <div class="card">
+        <h3>Cart & Checkout</h3>
+        <div id="cart-items">கூடை காலியாக உள்ளது.</div>
+        <div class="row" style="margin-top:10px;">
+          <strong id="cart-total">Total: ₹0</strong>
+          <button class="btn ok" id="btn-checkout">Place Order</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>My Orders</h3>
+        <div id="customer-orders">ஆர்டர்கள் இல்லை.</div>
+      </div>
+    </section>
+
+    <!-- SHOP OWNER -->
+    <section id="view-shop" class="hidden">
+      <div class="card">
+        <h3>1. புதிய கடை விண்ணப்பம் (Shop Application)</h3>
+        <form id="form-apply">
+          <div class="grid2">
+            <div><label>கடை பெயர்<input id="app-name" required placeholder="உதா: Kovai Kitchen" /></label></div>
+            <div><label>உரிமையாளர் பெயர்<input id="app-owner" required placeholder="உதா: Karthik" /></label></div>
+            <div><label>போன்<input id="app-phone" required placeholder="9876543210" /></label></div>
+            <div><label>FSSAI Number (Optional now)<input id="app-fssai" placeholder="14-digit FSSAI" /></label></div>
+          </div>
+          <label class="check"><input type="checkbox" id="app-comm" required /> 10% platform commission-க்கு சம்மதிக்கிறேன்.</label>
+          <label class="check"><input type="checkbox" id="app-insp" required /> வாரம்/மாதம் 2–3 முறை kitchen verification-க்கு சம்மதிக்கிறேன்.</label>
+          <label class="check"><input type="checkbox" id="app-fssai-30" required /> 30 நாட்களுக்குள் FSSAI submit செய்வேன்.</label>
+          <button class="btn" type="submit">Submit Application</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3 style="margin:0;">2. என் கடை மேலாண்மை</h3>
+          <select id="owner-shop-select" style="max-width:260px; margin:0;"></select>
+        </div>
+        <div id="owner-shop-status" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>3. Menu Items (Add / Price Edit / Delete)</h3>
+        <form id="form-dish" class="grid2">
+          <div><label>உணவு பெயர்<input id="dish-name" required placeholder="உதா: Kari Dosa" /></label></div>
+          <div><label>விலை (₹)<input id="dish-price" type="number" min="1" required placeholder="180" /></label></div>
+          <div style="align-self:end;"><button class="btn" type="submit">+ Add Dish</button></div>
+        </form>
+        <div id="owner-dishes" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>4. Shop Orders & 10% Commission</h3>
+        <div id="owner-orders"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="hidden">
+      <div class="kpis" id="admin-kpis"></div>
+      <div class="card">
+        <h3>Shops Governance (Verify, Approve, Hold, FSSAI, 3-Strike Hygiene)</h3>
+        <div id="admin-shops"></div>
+      </div>
+      <div class="card">
+        <h3>All Orders</h3>
+        <div id="admin-orders"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'og_unavu_v1';
+    const DAY_MS = 86400000;
+
+    const defaultState = () => ({
+      shops: [
+        {
+          id: 's1',
+          name: 'RS Puram Mess',
+          owner: 'Senthil',
+          phone: '9842200001',
+          status: 'APPROVED', // PENDING | APPROVED | REJECTED | TERMINATED
+          isOpen: true,
+          isHold: false,
+          fssai: '',
+          fssaiVerified: false,
+          approvedAt: Date.now() - 5 * DAY_MS,
+          warnings: 0,
+          inspectionsPassed: 1,
+          offer: '10% Combo Offer'
+        }
+      ],
+      dishes: [
+        { id: 'd1', shopId: 's1', name: 'Idli Set (3 pcs)', price: 45 },
+        { id: 'd2', shopId: 's1', name: 'Chicken Meals', price: 160 }
+      ],
+      orders: [],
+      cart: []
+    });
+
+    let state = loadState();
+    let activeShopId = state.shops[0]?.id || '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fssaiMeta(shop) {
+      if (shop.fssaiVerified && shop.fssai) return { label: `FSSAI Verified (${shop.fssai})`, cls: 'ok' };
+      if (!shop.approvedAt) return { label: 'FSSAI Pending (30d after approval)', cls: 'warn' };
+      const daysLeft = 30 - Math.floor((Date.now() - shop.approvedAt) / DAY_MS);
+      if (daysLeft < 0) return { label: `FSSAI Overdue (${Math.abs(daysLeft)}d)`, cls: 'bad' };
+      return { label: `FSSAI: ${daysLeft}d left`, cls: 'warn' };
+    }
+
+    function isVisibleToCustomer(shop) {
+      return shop.status === 'APPROVED' && shop.isOpen && !shop.isHold;
+    }
+
+    function renderAll() {
+      renderCustomer();
+      renderOwner();
+      renderAdmin();
+    }
+
+    // Tabs
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        ['customer', 'shop', 'admin'].forEach(t => {
+          document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        });
+      });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state = defaultState();
+      activeShopId = state.shops[0]?.id || '';
+      save();
+      renderAll();
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderCustomer);
+
+    // CUSTOMER
+    function renderCustomer() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const visibleShops = state.shops.filter(isVisibleToCustomer).filter(s => {
+        if (!q) return true;
+        const hasDish = state.dishes.some(d => d.shopId === s.id && d.name.toLowerCase().includes(q));
+        return s.name.toLowerCase().includes(q) || hasDish;
+      });
+
+      document.getElementById('open-shop-count').textContent = `${visibleShops.length} Open Shops`;
+      const container = document.getElementById('customer-shops');
+      container.innerHTML = visibleShops.length ? visibleShops.map(shop => {
+        const shopDishes = state.dishes.filter(d => d.shopId === shop.id);
+        return `
+          <div class="card">
+            <div class="row">
+              <div>
+                <h3 style="margin:0;">${shop.name} <span class="badge ok">OPEN</span></h3>
+                <small style="color:var(--muted);">${shop.offer || ''}</small>
+              </div>
+              <span class="badge">${fssaiMeta(shop).label}</span>
+            </div>
+            <div style="margin-top:8px;">
+              ${shopDishes.map(d => `
+                <div class="item-row">
+                  <span>${d.name} — <strong>₹${d.price}</strong></span>
+                  <button class="btn" onclick="addToCart('${d.id}')">+ Add</button>
+                </div>
+              `).join('') || '<small>Menu items soon</small>'}
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="card">தற்போது திறந்திருக்கும் கடைகள் இல்லை.</div>';
+
+      // Cart
+      const cartEl = document.getElementById('cart-items');
+      if (!state.cart.length) {
+        cartEl.innerHTML = 'கூடை காலியாக உள்ளது.';
+      } else {
+        cartEl.innerHTML = state.cart.map((c, idx) => `
+          <div class="item-row">
+            <span>${c.name} (x${c.qty}) — ₹${c.price * c.qty}</span>
+            <button class="btn secondary" onclick="removeCart(${idx})">Remove</button>
+          </div>
+        `).join('');
+      }
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      document.getElementById('cart-total').textContent = `Total: ₹${total}`;
+
+      // Orders
+      const ordEl = document.getElementById('customer-orders');
+      ordEl.innerHTML = state.orders.length ? state.orders.map(o => `
+        <div class="item-row">
+          <span><strong>${o.id}</strong> • ${o.shopName} • ₹${o.total}</span>
+          <span class="badge">${o.status}</span>
+        </div>
+      `).join('') : 'ஆர்டர்கள் இல்லை.';
+    }
+
+    window.addToCart = (dishId) => {
+      const dish = state.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      if (state.cart.length && state.cart[0].shopId !== dish.shopId) {
+        alert('ஒரே நேரத்தில் ஒரு கடையின் உணவுகளை மட்டும் சேர்க்கலாம்.');
+        return;
+      }
+      const existing = state.cart.find(c => c.id === dish.id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: dish.id, shopId: dish.shopId, name: dish.name, price: dish.price, qty: 1 });
+      save();
+      renderCustomer();
+    };
+
+    window.removeCart = (idx) => {
+      state.cart.splice(idx, 1);
+      save();
+      renderCustomer();
+    };
+
+    document.getElementById('btn-checkout').addEventListener('click', () => {
+      if (!state.cart.length) return;
+      const shopId = state.cart[0].shopId;
+      const shop = state.shops.find(s => s.id === shopId);
+      if (!shop || !isVisibleToCustomer(shop)) {
+        alert('இந்தக் கடை இப்போது மூடப்பட்டுள்ளது.');
+        return;
+      }
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const commission = Math.round(total * 0.1);
+      const id = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      state.orders.unshift({
+        id,
+        shopId,
+        shopName: shop.name,
+        items: [...state.cart],
+        total,
+        commission,
+        payout: total - commission,
+        status: 'PENDING'
+      });
+      state.cart = [];
+      save();
+      renderAll();
+      alert(`Order placed: ${id}`);
+    });
+
+    // SHOP OWNER
+    document.getElementById('form-apply').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('app-name').value.trim();
+      const owner = document.getElementById('app-owner').value.trim();
+      const phone = document.getElementById('app-phone').value.trim();
+      const fssai = document.getElementById('app-fssai').value.trim();
+      const newShop = {
+        id: 's_' + Date.now(),
+        name,
+        owner,
+        phone,
+        status: 'PENDING',
+        isOpen: false,
+        isHold: false,
+        fssai,
+        fssaiVerified: false,
+        approvedAt: null,
+        warnings: 0,
+        inspectionsPassed: 0,
+        offer: 'Welcome Offer'
+      };
+      state.shops.push(newShop);
+      activeShopId = newShop.id;
+      e.target.reset();
+      save();
+      renderAll();
+      alert('விண்ணப்பம் அனுப்பப்பட்டது. Admin verification-க்காக காத்திருக்கிறது.');
+    });
+
+    document.getElementById('owner-shop-select').addEventListener('change', (e) => {
+      activeShopId = e.target.value;
+      renderOwner();
+    });
+
+    document.getElementById('form-dish').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const shop = state.shops.find(s => s.id === activeShopId);
+      if (!shop || shop.status !== 'APPROVED') {
+        alert('Admin approve செய்த பிறகுதான் உணவு சேர்க்க முடியும்.');
+        return;
+      }
+      const name = document.getElementById('dish-name').value.trim();
+      const price = Number(document.getElementById('dish-price').value);
+      state.dishes.push({ id: 'd_' + Date.now(), shopId: shop.id, name, price });
+      e.target.reset();
+      save();
+      renderAll();
+    });
+
+    function renderOwner() {
+      const sel = document.getElementById('owner-shop-select');
+      sel.innerHTML = state.shops.map(s => `<option value="${s.id}" ${s.id === activeShopId ? 'selected' : ''}>${s.name} (${s.status})</option>`).join('');
+      const shop = state.shops.find(s => s.id === activeShopId) || state.shops[0];
+      if (!shop) return;
+      activeShopId = shop.id;
+
+      const fMeta = fssaiMeta(shop);
+      document.getElementById('owner-shop-status').innerHTML = `
+        <div class="row">
+          <div>
+            <span class="badge ${shop.status === 'APPROVED' ? 'ok' : shop.status === 'TERMINATED' ? 'bad' : 'warn'}">${shop.status}</span>
+            <span class="badge ${fMeta.cls}">${fMeta.label}</span>
+            <span class="badge ${shop.warnings >= 2 ? 'bad' : 'warn'}">Warnings: ${shop.warnings}/3</span>
+            ${shop.isHold ? '<span class="badge bad">ON HOLD BY ADMIN</span>' : ''}
+          </div>
+          <div class="row">
+            <button class="btn secondary" onclick="toggleOpen('${shop.id}')">${shop.isOpen ? 'Close Shop' : 'Open Shop'}</button>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:10px;">
+          <div><label>FSSAI Update<input id="owner-fssai-input" value="${shop.fssai || ''}" placeholder="14-digit FSSAI" /></label></div>
+          <div style="align-self:end;"><button class="btn" onclick="saveOwnerFssai('${shop.id}')">Save FSSAI</button></div>
+        </div>
+      `;
+
+      const dishes = state.dishes.filter(d => d.shopId === shop.id);
+      document.getElementById('owner-dishes').innerHTML = dishes.length ? dishes.map(d => `
+        <div class="item-row">
+          <span>${d.name}</span>
+          <div class="row">
+            <input type="number" value="${d.price}" style="width:95px; margin:0;" onchange="updateDishPrice('${d.id}', this.value)" />
+            <button class="btn bad" onclick="deleteDish('${d.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') : '<small>உணவுகள் இல்லை.</small>';
+
+      const orders = state.orders.filter(o => o.shopId === shop.id);
+      document.getElementById('owner-orders').innerHTML = orders.length ? orders.map(o => `
+        <div class="item-row">
+          <span><strong>${o.id}</strong> • Total ₹${o.total} • Comm 10% ₹${o.commission} • Payout ₹${o.payout}</span>
+          <div class="row">
+            <span class="badge">${o.status}</span>
+            ${o.status === 'PENDING' ? `<button class="btn ok" onclick="setOrderStatus('${o.id}','PREPARING')">Accept</button>` : ''}
+            ${o.status === 'PREPARING' ? `<button class="btn" onclick="setOrderStatus('${o.id}','DELIVERED')">Delivered</button>` : ''}
+          </div>
+        </div>
+      `).join('') : '<small>ஆர்டர்கள் இல்லை.</small>';
+    }
+
+    window.toggleOpen = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (!s || s.status !== 'APPROVED' || s.isHold) return;
+      s.isOpen = !s.isOpen;
+      save();
+      renderAll();
+    };
+
+    window.saveOwnerFssai = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (!s) return;
+      s.fssai = document.getElementById('owner-fssai-input').value.trim();
+      s.fssaiVerified = false;
+      save();
+      renderAll();
+      alert('FSSAI saved. Admin verify செய்வார்.');
+    };
+
+    window.updateDishPrice = (id, val) => {
+      const d = state.dishes.find(x => x.id === id);
+      if (d && Number(val) > 0) { d.price = Number(val); save(); renderAll(); }
+    };
+
+    window.deleteDish = (id) => {
+      state.dishes = state.dishes.filter(x => x.id !== id);
+      save();
+      renderAll();
+    };
+
+    window.setOrderStatus = (id, status) => {
+      const o = state.orders.find(x => x.id === id);
+      if (o) { o.status = status; save(); renderAll(); }
+    };
+
+    // ADMIN
+    function renderAdmin() {
+      const totalRev = state.orders.reduce((s, o) => s + o.total, 0);
+      const totalComm = state.orders.reduce((s, o) => s + o.commission, 0);
+      document.getElementById('admin-kpis').innerHTML = `
+        <div class="kpi"><small>Shops</small><b>${state.shops.length}</b></div>
+        <div class="kpi"><small>Orders</small><b>${state.orders.length}</b></div>
+        <div class="kpi"><small>GMV</small><b>₹${totalRev}</b></div>
+        <div class="kpi"><small>10% Commission</small><b>₹${totalComm}</b></div>
+      `;
+
+      document.getElementById('admin-shops').innerHTML = state.shops.map(s => {
+        const fMeta = fssaiMeta(s);
+        return `
+          <div class="card" style="margin:8px 0;">
+            <div class="row">
+              <div>
+                <strong>${s.name}</strong> (${s.owner} • ${s.phone})<br/>
+                <span class="badge">${s.status}</span>
+                <span class="badge ${fMeta.cls}">${fMeta.label}</span>
+                <span class="badge ${s.warnings >= 2 ? 'bad' : 'warn'}">Warnings: ${s.warnings}/3</span>
+                <span class="badge">Inspections Passed: ${s.inspectionsPassed}</span>
+              </div>
+              <div class="row">
+                ${s.status === 'PENDING' ? `
+                  <button class="btn ok" onclick="approveShop('${s.id}')">Verify & Approve</button>
+                  <button class="btn bad" onclick="rejectShop('${s.id}')">Reject</button>
+                ` : ''}
+                ${s.status === 'APPROVED' ? `
+                  <button class="btn warn" onclick="toggleHold('${s.id}')">${s.isHold ? 'Resume' : 'Hold'}</button>
+                  <button class="btn secondary" onclick="passInspection('${s.id}')">Pass Inspection</button>
+                  <button class="btn bad" onclick="issueWarning('${s.id}')">Hygiene Warning</button>
+                  ${s.fssai && !s.fssaiVerified ? `<button class="btn ok" onclick="verifyFssai('${s.id}')">Verify FSSAI</button>` : ''}
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('admin-orders').innerHTML = state.orders.length ? state.orders.map(o => `
+        <div class="item-row">
+          <span><strong>${o.id}</strong> • ${o.shopName} • ₹${o.total} (Comm: ₹${o.commission})</span>
+          <span class="badge">${o.status}</span>
+        </div>
+      `).join('') : '<small>ஆர்டர்கள் இல்லை.</small>';
+    }
+
+    window.approveShop = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (!s) return;
+      s.status = 'APPROVED';
+      s.approvedAt = s.approvedAt || Date.now();
+      s.isHold = false;
+      save();
+      renderAll();
+    };
+
+    window.rejectShop = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (s) { s.status = 'REJECTED'; s.isOpen = false; save(); renderAll(); }
+    };
+
+    window.toggleHold = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (s) { s.isHold = !s.isHold; save(); renderAll(); }
+    };
+
+    window.passInspection = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (s) { s.inspectionsPassed += 1; save(); renderAll(); }
+    };
+
+    window.issueWarning = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (!s) return;
+      s.warnings += 1;
+      if (s.warnings >= 3) {
+        s.status = 'TERMINATED';
+        s.isOpen = false;
+        s.isHold = true;
+        alert(`${s.name} 3-strike hygiene limit முடிஞ்சதால Terminate ஆகிடுச்சு.`);
+      }
+      save();
+      renderAll();
+    };
+
+    window.verifyFssai = (id) => {
+      const s = state.shops.find(x => x.id === id);
+      if (s) { s.fssaiVerified = true; save(); renderAll(); }
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
