@@ -7,7 +7,6 @@
   <style>
     :root {
       --primary: #ea580c;
-      --primary-soft: #fff7ed;
       --ink: #111827;
       --muted: #6b7280;
       --bg: #f8fafc;
@@ -18,525 +17,474 @@
       --bad: #b91c1c;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); }
 
-    /* Header & Navigation */
+    /* Top Header */
     .header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: sticky; top: 0; z-index: 40; background: #ffffff; padding: 12px 16px;
+      border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between;
     }
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--primary);
-      display: grid;
-      place-items: center;
-      font-weight: bold;
-      color: #fff;
-      font-size: 18px;
-    }
-    .brand h1 { margin: 0; font-size: 20px; }
-    .nav-utils { display: flex; align-items: center; gap: 8px; }
+    .left-nav { display: flex; align-items: center; gap: 12px; }
+    .hamburger { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--ink); }
+    .brand { font-weight: 700; font-size: 18px; color: var(--primary); cursor: pointer; }
+    .location-selector { font-size: 13px; color: var(--muted); cursor: pointer; text-decoration: underline; }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    /* Side Drawer */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: none; }
+    .drawer-overlay.active { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; width: 280px; height: 100%; background: #fff; z-index: 101;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.3s ease; transform: translateX(-100%);
+    }
+    .drawer.active { transform: translateX(0); }
+    .drawer-menu { list-style: none; padding: 0; margin: 0; }
+    .drawer-menu li { padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; font-weight: 500; }
+    .drawer-menu li:hover { color: var(--primary); }
 
-    /* Role Tabs */
-    .role-switcher {
-      display: inline-flex;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
-      margin-bottom: 20px;
-    }
-    .role-switcher button {
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      padding: 8px 16px;
-      border-radius: 9px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .role-switcher button.active {
-      background: var(--primary);
-      color: #fff;
-    }
+    /* Container & Cards */
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .grid-shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 
-    /* Cards & Layouts */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    /* Shop Item */
+    .shop-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; background: #fff; transition: transform 0.2s; }
+    .shop-card:hover { transform: translateY(-3px); }
+    .shop-img { width: 100%; height: 160px; object-fit: cover; }
+    .shop-info { padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+    .shop-name { font-size: 18px; font-weight: 700; }
 
-    /* Form Elements */
-    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font: inherit;
-      background: #fff;
-    }
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-    }
+    /* Food Dish Item */
+    .dish-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; gap: 12px; background: #fff; }
+    .dish-details { display: flex; flex-direction: column; gap: 4px; flex-grow: 1; }
+    .dish-img { width: 110px; height: 110px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #f1f5f9; }
+
+    /* Cart Bar */
+    .cart-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--ink); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 50; }
+    .btn { border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; background: var(--primary); color: #fff; }
     .btn.secondary { background: #e5e7eb; color: var(--ink); }
     .btn.ok { background: var(--ok); color: #fff; }
-    .btn.warn { background: var(--warn); color: #fff; }
     .btn.bad { background: var(--bad); color: #fff; }
 
-    /* Badges */
-    .badge {
-      display: inline-flex;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #f3f4f6;
-    }
-    .badge.ok { background: var(--ok); color: #fff; }
-    .badge.warn { background: var(--warn); color: #fff; }
-    .badge.bad { background: var(--bad); color: #fff; }
-
-    /* Food Menu Items */
-    .dish-card {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .dish-img {
-      width: 100%;
-      height: 140px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #f1f5f9;
-    }
-
+    input, select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; }
     .hidden { display: none !important; }
 
-    /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      z-index: 100;
-      display: grid;
-      place-items: center;
-      padding: 16px;
-    }
-    .modal {
-      width: 100%;
-      max-width: 500px;
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); }
+    /* Tracking */
+    .tracking-step { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .step-icon { width: 30px; height: 30px; border-radius: 50%; background: var(--line); display: grid; place-items: center; }
+    .step-icon.active { background: var(--primary); color: #fff; }
   </style>
 </head>
 <body>
 
+  <!-- Drawer (Menu) -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="toggleDrawer(false)"></div>
+  <div class="drawer" id="drawer">
+    <ul class="drawer-menu">
+      <li onclick="toggleDrawer(false); showView('customer-home')">🏠 Home</li>
+      <li onclick="toggleDrawer(false); showView('orders')">📦 Order History</li>
+      <li onclick="toggleDrawer(false); showView('help')">💬 Help & Support</li>
+      <li onclick="toggleDrawer(false); showView('reviews')">⭐ Reviews</li>
+      <hr style="border: 0; border-top: 1px solid var(--line); margin: 15px 0;">
+      <li style="color: var(--primary); font-weight: bold;" onclick="toggleDrawer(false); showView('partner-register')">🚀 Partner With Us (Register)</li>
+      <li onclick="toggleDrawer(false); showView('login-partner')">🔑 Rocket Login (Shop Owner)</li>
+      <li onclick="toggleDrawer(false); showView('login-admin')">⭐ Star Login (Admin)</li>
+    </ul>
+    <div class="drawer-footer" style="font-size: 12px; color: var(--muted);">Powered by OG Unavu Tech</div>
+  </div>
+
   <!-- Header -->
   <header class="header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-logo">OG</div>
-        <div>
-          <h1>OG Unavu (OG உணவு)</h1>
-          <small>Coimbatore Healthy Food Delivery</small>
-        </div>
-      </div>
-      <div class="nav-utils">
-        <button class="btn secondary" id="btn-open-login">Rocket / Star Login</button>
-      </div>
+    <div class="left-nav">
+      <button class="hamburger" onclick="toggleDrawer(true)">☰</button>
+      <div class="brand" onclick="showView('customer-home')">OG உணவு</div>
     </div>
+    <div class="location-selector" id="user-location" onclick="changeLocation()">📍 RS Puram, Coimbatore</div>
   </header>
 
   <main class="container">
-    <!-- Role Tabs -->
-    <div class="role-switcher">
-      <button class="active" onclick="switchRole('customer')">Order Food</button>
-      <button id="tab-shop" class="hidden" onclick="switchRole('shop')">Rocket Login (Shop)</button>
-      <button id="tab-admin" class="hidden" onclick="switchRole('admin')">Star Login (Admin)</button>
-    </div>
 
-    <!-- 1. CUSTOMER VIEW -->
-    <section id="section-customer">
-      <!-- Location & Search Bar -->
+    <!-- VIEW 0: Customer Login (Phone + OTP) -->
+    <section id="view-cust-login">
+      <h2>உள்நுழையவும் (Customer Login)</h2>
       <div class="card">
-        <div class="grid-2">
-          <div>
-            <label>Delivery Location (Coimbatore)</label>
-            <input type="text" id="cust-location" value="RS Puram, Coimbatore" oninput="filterShops()" />
-          </div>
-          <div>
-            <label>Search Food</label>
-            <input type="text" id="cust-search" placeholder="Search juice, soup, kanji..." oninput="filterShops()" />
-          </div>
+        <label>Mobile Number</label> <input type="tel" id="cust-phone" placeholder="9876543210">
+        <div id="otp-area" class="hidden">
+          <label>Enter Demo OTP (1234)</label> <input type="text" id="cust-otp" placeholder="1234">
         </div>
-        <p style="font-size:12px; color:var(--muted); margin-top:10px;">
-          🚚 Free delivery for Weekly/Monthly subscriptions or orders above ₹250. Else ₹35 to ₹60 based on distance.
-        </p>
-      </div>
-
-      <!-- Nearby Shops List -->
-      <div id="shops-list" class="grid-2"></div>
-
-      <!-- Cart Section -->
-      <div class="card" id="cart-section" style="display:none;">
-        <h3>Your Cart & Checkout</h3>
-        <div id="cart-items"></div>
-        <div style="margin-top:15px; border-top:1px solid var(--line); padding-top:10px;">
-          <div class="row"><span>Item Total:</span><strong id="cart-subtotal">₹0</strong></div>
-          <div class="row"><span>Delivery Fee:</span><strong id="cart-delivery">₹0</strong></div>
-          <div class="row" style="font-size:16px;"><span>Final Total:</span><strong id="cart-total" style="color:var(--primary);">₹0</strong></div>
-        </div>
-        <div style="margin-top:15px;">
-          <label>Payment Method</label>
-          <select id="payment-method">
-            <option value="UPI">Google Pay / UPI</option>
-            <option value="COD">Cash on Delivery</option>
-          </select>
-        </div>
-        <button class="btn ok" style="width:100%; margin-top:15px;" onclick="placeOrder()">Confirm & Place Order</button>
+        <button class="btn" id="btn-otp" onclick="handleCustomerAuth()">Send OTP</button>
       </div>
     </section>
 
-    <!-- 2. SHOP OWNER VIEW (Rocket Login) -->
-    <section id="section-shop" class="hidden card">
-      <div class="row">
-        <h2>Rocket Login Portal (Manage Your Kitchen)</h2>
-        <button class="btn secondary" onclick="logoutShop()">Logout</button>
-      </div>
-      
-      <div class="kpis">
-        <div class="card"><span>Today's Order Count</span><strong id="shop-order-count">0</strong></div>
-        <div class="card"><span>Today's Revenue</span><strong id="shop-revenue">₹0</strong></div>
-      </div>
+    <!-- VIEW 1: Customer Home (Shops) -->
+    <section id="view-customer-home" class="hidden">
+      <h2>சிறந்த உணவகங்கள் (Nearby Kitchens)</h2>
+      <div id="shops-grid" class="grid-shops"></div>
+    </section>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Add / Edit Menu</h3>
-          <form onsubmit="addDish(event)">
-            <label>Dish Name</label>
-            <input type="text" id="dish-name" required placeholder="Amla Juice" />
-            <label>Price (₹)</label>
-            <input type="number" id="dish-price" required placeholder="50" />
-            <label>Category / Side Dish Note</label>
-            <input type="text" id="dish-note" placeholder="250ml or side dish details" />
-            <label>Image URL (Optional)</label>
-            <input type="url" id="dish-img" placeholder="https://..." />
-            <button class="btn" style="width:100%; margin-top:10px;">Save to Menu</button>
-          </form>
-        </div>
-        <div class="card">
-          <h3>Current Menu Items</h3>
-          <div id="shop-menu-list"></div>
-        </div>
+    <!-- VIEW 2: Shop Dedicated Page (Menu) -->
+    <section id="view-shop-menu" class="hidden">
+      <button class="btn secondary" style="margin-bottom: 15px;" onclick="showView('customer-home')">← Back to Kitchens</button>
+      <h2 id="current-shop-name">Shop Name</h2>
+      <p id="current-shop-loc" class="muted"></p>
+      <hr style="margin: 20px 0;">
+      <h3>உணவு வகைகள் (Menu)</h3>
+      <p style="font-size: 12px; color: var(--muted);">Note: Congee items include Veg or Non-Veg Side Dish.</p>
+      <div id="dishes-grid" class="grid-menu"></div>
+    </section>
+
+    <!-- VIEW 3: Checkout -->
+    <section id="view-checkout" class="hidden">
+      <button class="btn secondary" style="margin-bottom: 15px;" onclick="showView('customer-home')">← Back</button>
+      <h2>Checkout</h2>
+      <div class="card">
+        <h3>உங்கள் ஆர்டர் (Your Order)</h3>
+        <div id="checkout-items"></div>
+        <hr>
+        <p> டெலிவரி முகவரி: <span id="checkout-loc-text">RS Puram, Coimbatore</span></p>
+        <p> டெலிவரி கட்டணம்: <strong>₹35</strong> (Free above ₹250 / Subscriptions)</p>
+        <hr>
+        <h4>மொத்தம் (Total): <span id="checkout-total">₹0</span></h4>
+      </div>
+      <label>Payment Method</label>
+      <select id="payment-mode">
+        <option value="UPI">Google Pay / UPI</option>
+        <option value="COD">Cash on Delivery</option>
+      </select>
+      <button class="btn ok" style="width: 100%;" onclick="processOrder()">Confirm Order</button>
+    </section>
+
+    <!-- VIEW 4: Tracking -->
+    <section id="view-tracking" class="hidden">
+      <h2>ஆர்டர் நிலை (Order Tracking)</h2>
+      <div class="card">
+        <h3 id="tracking-order-id">Order #ORD12345</h3>
+        <div class="tracking-step"><span class="step-icon active">✓</span> <span>ஆர்டர் உறுதி செய்யப்பட்டது (Confirmed)</span></div>
+        <div class="tracking-step" id="step-prep"><span class="step-icon">○</span> <span>சமையலறையில் தயாராகிறது (Preparing)</span></div>
+        <div class="tracking-step" id="step-out"><span class="step-icon">○</span> <span>டெலிவரிக்கு வெளியே (Out for Delivery)</span></div>
+        <div class="tracking-step" id="step-deliv"><span class="step-icon">○</span> <span>டெலிவரி செய்யப்பட்டது (Delivered)</span></div>
+        <button class="btn secondary" onclick="showView('customer-home')">Back to Home</button>
       </div>
     </section>
 
-    <!-- 3. ADMIN VIEW (Star Login) -->
-    <section id="section-admin" class="hidden card">
-      <div class="row">
-        <h2>Star Login Portal (Admin & EOD)</h2>
-        <button class="btn secondary" onclick="logoutAdmin()">Logout</button>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:20px;">
-        <div class="card">
-          <label>Filter Sales by Date Range</label>
-          <input type="date" id="admin-date-filter" onchange="loadAdminDashboard()" />
-        </div>
-        <div class="card">
-          <span>Total Commission Collected (10%)</span>
-          <strong id="admin-commission" style="font-size:24px;">₹0</strong>
-        </div>
-      </div>
-
-      <h3>Registered Kitchens & Verification Governance</h3>
-      <div id="admin-shops-list"></div>
+    <!-- VIEW 5: Partner Register -->
+    <section id="view-partner-register" class="hidden">
+      <h2>Partner with OG Unavu</h2>
+      <form class="card" onsubmit="registerPartner(event)">
+        <label>Shop/Kitchen Name</label> <input type="text" id="reg-shop-name" required>
+        <label>Owner Name</label> <input type="text" id="reg-owner-name" required>
+        <label>Phone Number</label> <input type="tel" id="reg-phone" required>
+        <label>Address</label> <input type="text" id="reg-address" required>
+        <label>Set Password</label> <input type="password" id="reg-pass" required>
+        <button class="btn" type="submit">Submit for Approval</button>
+      </form>
     </section>
+
+    <!-- VIEW 6: Rocket Login (Shop Owner) -->
+    <section id="view-login-partner" class="hidden">
+      <h2>Rocket Login</h2>
+      <div class="card">
+        <label>Phone</label> <input type="text" id="partner-login-phone">
+        <label>Password</label> <input type="password" id="partner-login-pass">
+        <button class="btn" onclick="authPartner()">Sign In</button>
+      </div>
+    </section>
+
+    <!-- VIEW 7: Star Login (Admin) -->
+    <section id="view-login-admin" class="hidden">
+      <h2>Star Login</h2>
+      <div class="card">
+        <label>Admin PIN</label> <input type="password" id="admin-pin-input">
+        <button class="btn ok" onclick="authAdmin()">Login</button>
+      </div>
+    </section>
+
+    <!-- VIEW 8: Shop Owner Portal -->
+    <section id="view-partner-portal" class="hidden">
+      <h2>Rocket Portal (Manage Kitchen)</h2>
+      <button class="btn bad" style="float:right;" onclick="logout()">Logout</button>
+      <div class="card">
+        <h3>Add New Dish</h3>
+        <label>Dish Name</label> <input type="text" id="add-name">
+        <label>Price</label> <input type="number" id="add-price">
+        <label>Image URL</label> <input type="text" id="add-img" placeholder="https://...">
+        <button class="btn" onclick="addDish()">Add to Menu</button>
+      </div>
+      <div class="card">
+        <h3>Existing Menu</h3>
+        <div id="partner-menu-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 9: Admin Portal -->
+    <section id="view-admin-portal" class="hidden">
+      <h2>Star Portal (Governance)</h2>
+      <button class="btn bad" style="float:right;" onclick="logout()">Logout</button>
+      <div class="card">
+        <h3>Shop Approvals</h3>
+        <div id="admin-approvals"></div>
+      </div>
+      <div class="card">
+        <h3>EOD Sales & Commission</h3>
+        <p id="eod-stats">Total Revenue: ₹1,300 | Commission (10%): ₹130</p>
+      </div>
+    </section>
+
+    <!-- Drawer target pages -->
+    <section id="view-drawer-pages" class="hidden">
+      <h2 id="drawer-title">Page</h2>
+      <div class="card" id="drawer-content">Content goes here.</div>
+      <button class="btn secondary" onclick="showView('customer-home')">Back</button>
+    </section>
+
   </main>
 
-  <!-- LOGIN MODAL -->
-  <div id="login-modal" class="modal-overlay hidden">
-    <div class="modal">
-      <h2>Rocket / Star Login</h2>
-      <div class="card" style="margin-top:15px;">
-        <h4>Rocket Login (Shop Owner)</h4>
-        <input type="text" id="shop-login-phone" placeholder="Registered Phone Number" />
-        <input type="password" id="shop-login-pass" placeholder="Password" style="margin-top:8px;" />
-        <button class="btn" style="width:100%; margin-top:10px;" onclick="loginShop()">Sign In as Owner</button>
-      </div>
-      <div class="card" style="margin-top:15px;">
-        <h4>Star Login (Admin)</h4>
-        <input type="password" id="admin-login-pin" placeholder="Admin PIN" />
-        <button class="btn ok" style="width:100%; margin-top:10px;" onclick="loginAdmin()">Sign In as Admin</button>
-      </div>
-      <button class="btn secondary" style="width:100%;" onclick="closeLogin()">Close</button>
+  <div class="cart-bar hidden" id="sticky-cart" onclick="showView('checkout')">
+    <div>
+      <strong id="cart-count">0 Items</strong> <span id="cart-amount">₹0</span>
     </div>
+    <span>View Cart →</span>
   </div>
 
   <script>
-    // State management
-    let state = {
-      shops: [
-        {
-          id: 's1',
-          name: 'Kovai Healthy Kitchen',
-          owner: 'Karthik',
-          phone: '9876543210',
-          pass: '1234',
-          location: 'RS Puram, Coimbatore',
-          status: 'APPROVED',
-          warnings: 0,
-          fssaiUploaded: false
-        }
-      ],
-      dishes: [
-        { id: 'd1', shopId: 's1', name: 'Amla Juice', price: 50, note: '250 ml Fresh', img: '' },
-        { id: 'd2', shopId: 's1', name: 'ABC Juice', price: 60, note: 'Apple, Beetroot, Carrot 250 ml', img: '' },
-        { id: 'd3', shopId: 's1', name: 'Karuppu Kavuni Kanji', price: 50, note: 'With Veg/Non-Veg Side Dish', img: '' },
-        { id: 'd4', shopId: 's1', name: 'Egg Pepper Fry', price: 30, note: 'Side Dish', img: '' }
-      ],
+    let appState = {
+      isCustLoggedIn: false,
+      userLocation: "RS Puram, Coimbatore",
       cart: [],
-      activeRole: 'customer',
-      loggedInShop: null
+      currentShop: null,
+      activeUser: null,
+      shops: [
+        { id: 1, name: "Kovai Healthy Kitchen", location: "RS Puram", img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=500&q=80", status: "APPROVED" }
+      ],
+      dishes: {
+        1: [
+          { id: 101, name: "Amla Juice (250ml)", price: 50, img: "https://images.unsplash.com/photo-1613478953934-2e915fc622a5?auto=format&fit=crop&w=300&q=80" },
+          { id: 102, name: "ABC Juice (250ml)", price: 60, img: "https://images.unsplash.com/photo-1621506541534-110820bb1333?auto=format&fit=crop&w=300&q=80" },
+          { id: 103, name: "Karuppu Kavuni Kanji", price: 50, img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80", note: "Includes side dish" },
+          { id: 104, name: "Egg Pepper Fry (Side Dish)", price: 30, img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=300&q=80" }
+        ]
+      }
     };
 
-    function switchRole(role) {
-      document.querySelectorAll('.role-switcher button')
-        .forEach(btn => btn.classList.toggle('active', btn.textContent.toLowerCase().includes(role)));
-      document.getElementById('section-customer').classList.toggle('hidden', role !== 'customer');
-      document.getElementById('section-shop').classList.toggle('hidden', role !== 'shop');
-      document.getElementById('section-admin').classList.toggle('hidden', role !== 'admin');
+    function toggleDrawer(show) {
+      document.getElementById('drawer').classList.toggle('active', show);
+      document.getElementById('drawer-overlay').classList.toggle('active', show);
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      
+      if (viewId === 'customer-home') {
+        renderShops();
+        document.getElementById('view-customer-home').classList.remove('hidden');
+      } else if (viewId.startsWith('shop-')) {
+        let id = viewId.replace('shop-', '');
+        loadShopMenu(id);
+        document.getElementById('view-shop-menu').classList.remove('hidden');
+      } else if (viewId === 'checkout') {
+        renderCheckout();
+        document.getElementById('view-checkout').classList.remove('hidden');
+      } else if (viewId === 'partner-register') {
+        document.getElementById('view-partner-register').classList.remove('hidden');
+      } else if (viewId === 'login-partner') {
+        document.getElementById('view-login-partner').classList.remove('hidden');
+      } else if (viewId === 'login-admin') {
+        document.getElementById('view-login-admin').classList.remove('hidden');
+      } else if (viewId === 'partner-portal') {
+        renderPartnerMenu();
+        document.getElementById('view-partner-portal').classList.remove('hidden');
+      } else if (viewId === 'admin-portal') {
+        renderAdminApprovals();
+        document.getElementById('view-admin-portal').classList.remove('hidden');
+      } else if (['orders', 'help', 'reviews'].includes(viewId)) {
+        document.getElementById('drawer-title').innerText = viewId.toUpperCase();
+        document.getElementById('drawer-content').innerText = "Details will appear here.";
+        document.getElementById('view-drawer-pages').classList.remove('hidden');
+      }
+    }
+
+    // Customer OTP Auth Flow
+    function handleCustomerAuth() {
+      const btn = document.getElementById('btn-otp');
+      const otpArea = document.getElementById('otp-area');
+      if (otpArea.classList.contains('hidden')) {
+        otpArea.classList.remove('hidden');
+        btn.innerText = "Verify OTP & Continue";
+      } else {
+        const otp = document.getElementById('cust-otp').value;
+        if (otp === "1234") {
+          appState.isCustLoggedIn = true;
+          showView('customer-home');
+        } else {
+          alert("Invalid OTP. Use 1234");
+        }
+      }
     }
 
     function renderShops() {
-      const container = document.getElementById('shops-list');
-      container.innerHTML = '';
-      state.shops.forEach(shop => {
-        const shopDishes = state.dishes.filter(d => d.shopId === shop.id);
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <h3>${shop.name}</h3>
-          <p style="font-size:12px; color:var(--muted);">${shop.location}</p>
-          <div class="grid-2" style="margin-top:15px;">
-            ${shopDishes.map(dish => `
-              <div class="dish-card">
-                <div>
-                  <strong>${dish.name}</strong>
-                  <p style="font-size:12px; color:var(--muted);">${dish.note || ''}</p>
-                  <p style="color:var(--primary); font-weight:bold;">₹${dish.price}</p>
-                </div>
-                <button class="btn secondary" onclick="addToCart('${dish.id}')">+ Add to Cart</button>
-              </div>
-            `).join('')}
+      const g = document.getElementById('shops-grid');
+      g.innerHTML = '';
+      appState.shops.filter(s => s.status === 'APPROVED').forEach(s => {
+        g.innerHTML += `
+          <div class="shop-card" onclick="showView('shop-${s.id}')">
+            <img class="shop-img" src="${s.img}" alt="${s.name}"/>
+            <div class="shop-info">
+              <span class="shop-name">${s.name}</span>
+              <span class="location">${s.location}</span>
+            </div>
           </div>
         `;
-        container.appendChild(card);
+      });
+    }
+
+    function loadShopMenu(id) {
+      appState.currentShop = appState.shops.find(s => s.id == id);
+      document.getElementById('current-shop-name').innerText = appState.currentShop.name;
+      document.getElementById('current-shop-loc').innerText = appState.currentShop.location;
+      
+      const dg = document.getElementById('dishes-grid');
+      dg.innerHTML = '';
+      const items = appState.dishes[id] || [];
+      items.forEach(d => {
+        dg.innerHTML += `
+          <div class="dish-card">
+            <div class="dish-details">
+              <strong>${d.name}</strong>
+              ${d.note ? `<small style="color:var(--muted);">${d.note}</small>` : ''}
+              <span>₹${d.price}</span>
+              <button class="btn" style="width: fit-content;" onclick="addToCart(${d.id})">+ Add</button>
+            </div>
+            <img class="dish-img" src="${d.img}" alt="${d.name}">
+          </div>
+        `;
       });
     }
 
     function addToCart(dishId) {
-      const dish = state.dishes.find(d => d.id === dishId);
-      const existing = state.cart.find(c => c.id === dishId);
-      if (existing) { existing.qty += 1; }
-      else { state.cart.push({ ...dish, qty: 1 }); }
-      document.getElementById('cart-section').style.display = 'block';
-      renderCart();
-    }
-
-    function renderCart() {
-      const itemsContainer = document.getElementById('cart-items');
-      itemsContainer.innerHTML = '';
-      let subtotal = 0;
-      state.cart.forEach(item => {
-        subtotal += item.price * item.qty;
-        itemsContainer.innerHTML += `
-          <div class="row" style="margin-bottom:8px;">
-            <span>${item.name} x ${item.qty}</span>
-            <strong>₹${item.price * item.qty}</strong>
-          </div>
-        `;
-      });
-
-      // Simple distance logic (RS Puram to area ~3-4km falls in ₹35 slab)
-      const deliveryFee = subtotal >= 250 || subtotal === 0 ? 0 : 35;
-      document.getElementById('cart-subtotal').textContent = `₹${subtotal}`;
-      document.getElementById('cart-delivery').textContent = `₹${deliveryFee}`;
-      document.getElementById('cart-total').textContent = `₹${subtotal + deliveryFee}`;
-    }
-
-    function placeOrder() {
-      if (state.cart.length === 0) return;
-      alert("Order placed successfully! Track via your orders.");
-      state.cart = [];
-      document.getElementById('cart-section').style.display = 'none';
-      renderCart();
-    }
-
-    // Role Logins
-    document.getElementById('btn-open-login').onclick = () => {
-      document.getElementById('login-modal').classList.remove('hidden');
-    };
-
-    function closeLogin() {
-      document.getElementById('login-modal').classList.add('hidden');
-    }
-
-    function loginShop() {
-      const phone = document.getElementById('shop-login-phone').value;
-      const pass = document.getElementById('shop-login-pass').value;
-      const shop = state.shops.find(s => s.phone === phone && s.pass === pass);
-      if (shop) {
-        state.loggedInShop = shop;
-        closeLogin();
-        document.getElementById('tab-shop').classList.remove('hidden');
-        switchRole('shop');
-        renderShopOwner();
-      } else {
-        alert("Invalid credentials.");
+      let found = null;
+      for(let key in appState.dishes) {
+        let d = appState.dishes[key].find(i => i.id == dishId);
+        if(d) found = d;
+      }
+      if(found) {
+        appState.cart.push(found);
+        updateCartBar();
       }
     }
 
-    function loginAdmin() {
-      const pin = document.getElementById('admin-login-pin').value;
-      if (pin === "1234") {
-        closeLogin();
-        document.getElementById('tab-admin').classList.remove('hidden');
-        switchRole('admin');
-        loadAdminDashboard();
-      } else {
-        alert("Invalid PIN.");
+    function updateCartBar() {
+      const bar = document.getElementById('sticky-cart');
+      if (appState.cart.length === 0) {
+        bar.classList.add('hidden');
+        return;
       }
+      bar.classList.remove('hidden');
+      document.getElementById('cart-count').innerText = `${appState.cart.length} Items`;
+      let total = appState.cart.reduce((sum, i) => sum + i.price, 0);
+      document.getElementById('cart-amount').innerText = `₹${total}`;
     }
 
-    function renderShopOwner() {
-      if (!state.loggedInShop) return;
-      document.getElementById('shop-order-count').textContent = "12";
-      document.getElementById('shop-revenue').textContent = "₹650";
-      renderShopMenu();
-    }
-
-    function renderShopMenu() {
-      const list = document.getElementById('shop-menu-list');
+    function renderCheckout() {
+      let total = appState.cart.reduce((sum, i) => sum + i.price, 0);
+      let list = document.getElementById('checkout-items');
       list.innerHTML = '';
-      state.dishes
-        .filter(d => d.shopId === state.loggedInShop.id)
-        .forEach(dish => {
-          list.innerHTML += `
-            <div class="row" style="padding:8px 0; border-bottom:1px solid var(--line);">
-              <span>${dish.name} - ₹${dish.price}</span>
-              <button class="btn bad" onclick="deleteDish('${dish.id}')">Delete</button>
-            </div>
-          `;
-        });
+      appState.cart.forEach(i => {
+        list.innerHTML += `<p>${i.name} - ₹${i.price}</p>`;
+      });
+      document.getElementById('checkout-loc-text').innerText = appState.userLocation;
+      document.getElementById('checkout-total').innerText = `₹${total + 35}`;
     }
 
-    function addDish(e) {
+    function processOrder() {
+      document.getElementById('view-checkout').classList.add('hidden');
+      document.getElementById('view-tracking').classList.remove('hidden');
+      appState.cart = [];
+      updateCartBar();
+      
+      setTimeout(() => { document.getElementById('step-prep').querySelector('.step-icon').classList.add('active'); }, 2000);
+      setTimeout(() => { document.getElementById('step-out').querySelector('.step-icon').classList.add('active'); }, 4000);
+      setTimeout(() => { document.getElementById('step-deliv').querySelector('.step-icon').classList.add('active'); alert("Order Delivered!"); }, 6000);
+    }
+
+    function registerPartner(e) {
       e.preventDefault();
-      const name = document.getElementById('dish-name').value;
-      const price = document.getElementById('dish-price').value;
-      const note = document.getElementById('dish-note').value;
-      state.dishes.push({ id: 'd' + Date.now(), shopId: state.loggedInShop.id, name, price, note });
-      document.getElementById('dish-name').value = '';
-      document.getElementById('dish-price').value = '';
-      document.getElementById('dish-note').value = '';
-      renderShops();
-      renderShopMenu();
+      alert("Registration submitted! Admin will verify.");
+      showView('customer-home');
     }
 
-    function deleteDish(id) {
-      state.dishes = state.dishes.filter(d => d.id !== id);
-      renderShops();
-      renderShopMenu();
+    function authPartner() {
+      appState.activeUser = 'partner';
+      showView('partner-portal');
     }
 
-    function loadAdminDashboard() {
-      document.getElementById('admin-commission').textContent = "₹65";
-      const list = document.getElementById('admin-shops-list');
+    function authAdmin() {
+      if(document.getElementById('admin-pin-input').value === '1234') {
+        appState.activeUser = 'admin';
+        showView('admin-portal');
+      } else {
+        alert("Wrong PIN");
+      }
+    }
+
+    function renderPartnerMenu() {
+      const list = document.getElementById('partner-menu-list');
       list.innerHTML = '';
-      state.shops.forEach(shop => {
-        list.innerHTML += `
+      const items = appState.dishes[1] || [];
+      items.forEach(d => {
+        list.innerHTML += `<p>${d.name} — ₹${d.price}</p>`;
+      });
+    }
+
+    function addDish() {
+      let name = document.getElementById('add-name').value;
+      let price = document.getElementById('add-price').value;
+      if(name && price) {
+        if(!appState.dishes[1]) appState.dishes[1] = [];
+        appState.dishes[1].push({id: Date.now(), name: name, price: Number(price), img: ""});
+        document.getElementById('add-name').value = '';
+        document.getElementById('add-price').value = '';
+        alert("Dish added");
+        renderPartnerMenu();
+        loadShopMenu(1);
+      }
+    }
+
+    function renderAdminApprovals() {
+      const cont = document.getElementById('admin-approvals');
+      cont.innerHTML = '';
+      appState.shops.forEach(s => {
+        cont.innerHTML += `
           <div class="card">
-            <div class="row">
-              <div><strong>${shop.name}</strong> (${shop.location})</div>
-              <div>
-                <span class="badge ${shop.status === 'APPROVED' ? 'ok' : 'warn'}">${shop.status}</span>
-                <span class="badge ${shop.warnings > 0 ? 'bad' : 'ok'}">Strikes: ${shop.warnings}/3</span>
-              </div>
-            </div>
+            <p><strong>${s.name}</strong> - <span>${s.status}</span></p>
+            ${s.status === 'PENDING' ? `<button class="btn ok" onclick="approveShop(${s.id})">Approve</button>` : 'Approved'}
           </div>
         `;
       });
     }
 
-    function logoutShop() {
-      state.loggedInShop = null;
-      document.getElementById('tab-shop').classList.add('hidden');
-      switchRole('customer');
-    }
-
-    function logoutAdmin() {
-      document.getElementById('tab-admin').classList.add('hidden');
-      switchRole('customer');
-    }
-
-    function filterShops() {
+    function approveShop(id) {
+      let s = appState.shops.find(x => x.id == id);
+      if(s) s.status = 'APPROVED';
+      renderAdminApprovals();
       renderShops();
     }
 
-    // Initialize
-    renderShops();
+    function logout() {
+      appState.activeUser = null;
+      showView('customer-home');
+    }
+
+    function changeLocation() {
+      let loc = prompt("Enter location:", appState.userLocation);
+      if(loc) {
+        appState.userLocation = loc;
+        document.getElementById('user-location').innerText = `📍 ${loc}`;
+        document.getElementById('checkout-loc-text').innerText = loc;
+      }
+    }
+
+    // Default init on login view
   </script>
 </body>
 </html>
